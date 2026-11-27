@@ -28,7 +28,7 @@ const ScrollToTop = () => {
   return (
     <button
       onClick={scrollToTop}
-      className={`fixed bottom-6 right-6 z-50 p-3 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 hover:scale-110 active:scale-95 transition-all duration-300 cursor-pointer border border-white/10 ${
+      className={`fixed bottom-6 right-6 z-50 p-3 rounded-full bg-gradient-to-r from-[#0084FF] to-[#006EE6] hover:from-[#0073E6] hover:to-[#041E42] text-white shadow-lg shadow-[#0084FF]/30 hover:shadow-[#0084FF]/45 hover:scale-110 active:scale-95 transition-all duration-300 cursor-pointer border border-white/15 ${
         isVisible ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-10 scale-75 pointer-events-none'
       }`}
       aria-label="Scroll to Top"

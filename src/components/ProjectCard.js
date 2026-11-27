@@ -10,14 +10,14 @@ const ProjectCard = ({ project }) => {
   const { title, description, type, category, techStack, liveUrl, githubUrl, imageUrl, videoUrl, status } = project;
 
   return (
-    <div className="group relative flex flex-col rounded-2xl border border-slate-200/50 dark:border-slate-800/80 bg-white/70 dark:bg-slate-900/60 backdrop-blur-md overflow-hidden hover:shadow-2xl hover:shadow-purple-500/10 hover:border-purple-500/30 transition-all duration-500 hover:-translate-y-1">
+    <div className="group relative flex flex-col rounded-2xl border border-[#E2ECF7] dark:border-[#123361] bg-white dark:bg-[#051B38]/90 backdrop-blur-md overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-[#0084FF]/12 hover:border-[#0084FF]/45 transition-all duration-500 hover:-translate-y-1">
       {/* Glow Effect behind card on hover */}
-      <div className="absolute -inset-px bg-gradient-to-r from-purple-500/0 via-purple-500/0 to-indigo-500/0 rounded-2xl group-hover:from-purple-500/10 group-hover:to-indigo-500/10 transition-all duration-700 -z-10" />
+      <div className="absolute -inset-px bg-gradient-to-r from-[#0084FF]/0 via-[#0084FF]/0 to-[#041E42]/0 rounded-2xl group-hover:from-[#0084FF]/10 group-hover:to-[#041E42]/10 transition-all duration-700 -z-10" />
 
       {/* Image container */}
       <Link 
         href={`/project/${project.id}`} 
-        className="relative h-48 sm:h-52 w-full overflow-hidden block" 
+        className="relative h-48 sm:h-52 w-full overflow-hidden block bg-[#F1F6FC] dark:bg-[#021329]" 
         aria-label={`View details for ${title}`}
         suppressHydrationWarning={true}
       >
@@ -29,16 +29,16 @@ const ProjectCard = ({ project }) => {
           className="object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out"
           loading="lazy"
         />
-        {/* Blur overlay on hover */}
-        <div className="absolute inset-0 bg-slate-955/20 dark:bg-slate-950/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        {/* Subtle overlay on hover */}
+        <div className="absolute inset-0 bg-[#041E42]/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
         
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-wrap gap-2">
           {/* Project Type */}
           <span className={`flex items-center gap-1 text-[11px] font-semibold tracking-wide uppercase px-2.5 py-1 rounded-full shadow-sm ${
             type === 'client'
-              ? 'bg-amber-500/90 dark:bg-amber-500/20 text-white dark:text-amber-300 border border-amber-500/30'
-              : 'bg-indigo-600/90 dark:bg-indigo-600/20 text-white dark:text-indigo-300 border border-indigo-500/30'
+              ? 'bg-[#041E42]/95 text-white border border-white/15'
+              : 'bg-[#0084FF]/95 text-white border border-white/20'
           }`}>
             {type === 'client' ? (
               <>
@@ -52,13 +52,13 @@ const ProjectCard = ({ project }) => {
           </span>
 
           {/* Project Category */}
-          <span className="text-[11px] font-semibold tracking-wide uppercase px-2.5 py-1 rounded-full bg-slate-900/80 dark:bg-slate-800/80 text-white border border-slate-700/50 shadow-sm">
+          <span className="text-[11px] font-semibold tracking-wide uppercase px-2.5 py-1 rounded-full bg-white/95 dark:bg-[#041E42]/90 text-[#041E42] dark:text-white border border-[#DCE8F6] dark:border-[#163B6E] shadow-sm">
             {category}
           </span>
 
           {/* Video Badge */}
           {videoUrl && (
-            <span className="flex items-center gap-1 text-[11px] font-bold tracking-wide uppercase px-2.5 py-1 rounded-full bg-purple-600/90 text-white border border-purple-400/40 shadow-sm">
+            <span className="flex items-center gap-1 text-[11px] font-bold tracking-wide uppercase px-2.5 py-1 rounded-full bg-[#006EE6] text-white border border-white/25 shadow-sm">
               <Video size={11} /> Video Demo
             </span>
           )}
@@ -70,8 +70,8 @@ const ProjectCard = ({ project }) => {
             status === 'Completed'
               ? 'bg-emerald-500 text-white'
               : status === 'In Progress'
-              ? 'bg-blue-500 text-white'
-              : 'bg-slate-500 text-white'
+              ? 'bg-[#0084FF] text-white'
+              : 'bg-slate-600 text-white'
           }`}>
             {status}
           </span>
@@ -81,12 +81,12 @@ const ProjectCard = ({ project }) => {
       {/* Content */}
       <div className="flex flex-col flex-1 p-5 sm:p-6">
         <Link href={`/project/${project.id}`} aria-label={`${title} overview`} className="block group/title" suppressHydrationWarning={true}>
-          <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 group-hover/title:text-purple-500 transition-colors line-clamp-1">
+          <h3 className="text-lg font-bold text-[#041E42] dark:text-slate-100 group-hover/title:text-[#0084FF] transition-colors line-clamp-1">
             {title}
           </h3>
         </Link>
         
-        <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 line-clamp-3 leading-relaxed flex-1">
+        <p className="text-sm text-[#526680] dark:text-slate-300 mt-2 line-clamp-3 leading-relaxed flex-1">
           {description}
         </p>
 
@@ -95,20 +95,20 @@ const ProjectCard = ({ project }) => {
           {techStack.map((tech) => (
             <span
               key={tech}
-              className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-300 border border-slate-200/20"
+              className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-[#F1F6FC] dark:bg-[#09244A] text-[#1E3A5F] dark:text-slate-200 border border-[#DCE8F6] dark:border-[#163B6E]"
             >
-              <FileCode size={10} className="text-slate-400" />
+              <FileCode size={10} className="text-[#0084FF]" />
               {tech}
             </span>
           ))}
         </div>
 
         {/* Action Links */}
-        <div className="flex items-center gap-3 mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/50 text-xs">
+        <div className="flex items-center gap-3 mt-6 pt-4 border-t border-[#EDF3FA] dark:border-[#123361] text-xs">
           <Link
             href={`/project/${project.id}`}
             aria-label={`Read case study for ${title}`}
-            className="font-bold text-purple-650 hover:text-purple-550 dark:text-purple-400 dark:hover:text-purple-300 transition-colors shrink-0"
+            className="font-bold text-[#006EE6] hover:text-[#0058BD] dark:text-[#38A3FF] dark:hover:text-[#66B8FF] transition-colors shrink-0"
             suppressHydrationWarning={true}
           >
             Case Study
@@ -119,7 +119,7 @@ const ProjectCard = ({ project }) => {
               href={liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 font-bold text-slate-600 dark:text-slate-400 hover:text-purple-500 dark:hover:text-purple-400 transition-colors group/link cursor-pointer ml-auto"
+              className="flex items-center gap-1.5 font-bold text-[#3B4F6B] dark:text-slate-300 hover:text-[#0084FF] dark:hover:text-[#38A3FF] transition-colors group/link cursor-pointer ml-auto"
               suppressHydrationWarning={true}
             >
               <ExternalLink size={14} className="group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform" />
@@ -132,7 +132,7 @@ const ProjectCard = ({ project }) => {
               href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 font-bold text-slate-600 dark:text-slate-400 hover:text-purple-500 dark:hover:text-purple-400 transition-colors group/link cursor-pointer"
+              className={`flex items-center gap-1.5 font-bold text-[#3B4F6B] dark:text-slate-300 hover:text-[#0084FF] dark:hover:text-[#38A3FF] transition-colors group/link cursor-pointer ${!liveUrl ? 'ml-auto' : ''}`}
               suppressHydrationWarning={true}
             >
               <Github size={14} />

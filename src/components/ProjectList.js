@@ -39,7 +39,7 @@ const ProjectList = ({ initialProjects = [] }) => {
   return (
     <div className="space-y-10">
       {/* Filters and Search */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-slate-200/50 dark:border-slate-800/80 pb-6">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-[#E2ECF7] dark:border-[#123361] pb-6">
         {/* Tabs */}
         <div className="flex flex-wrap gap-2 justify-center">
           {filterTabs.map((tab) => (
@@ -48,8 +48,8 @@ const ProjectList = ({ initialProjects = [] }) => {
               onClick={() => setFilter(tab.value)}
               className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 filter === tab.value
-                  ? "bg-purple-600 text-white shadow-md"
-                  : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-850"
+                  ? "bg-[#0084FF] text-white shadow-md shadow-[#0084FF]/25"
+                  : "bg-white dark:bg-[#051B38] text-[#3B4F6B] dark:text-slate-300 border border-[#DCE8F6] dark:border-[#123361] hover:border-[#0084FF]/40 hover:bg-[#F1F6FC] dark:hover:bg-[#09244A]"
               }`}
             >
               {tab.name}
@@ -64,7 +64,7 @@ const ProjectList = ({ initialProjects = [] }) => {
             placeholder="Search tech, name..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full px-4 py-2 text-xs rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-purple-500 text-slate-800 dark:text-slate-250 transition-colors shadow-sm"
+            className="w-full px-4 py-2 text-xs rounded-full bg-white dark:bg-[#051B38] border border-[#DCE8F6] dark:border-[#123361] focus:outline-none focus:border-[#0084FF] text-[#041E42] dark:text-slate-200 transition-colors shadow-sm"
           />
         </div>
       </div>

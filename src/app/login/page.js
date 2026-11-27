@@ -40,16 +40,16 @@ const Login = () => {
   };
 
   return (
-    <div className="w-full min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 px-4 py-12 transition-colors duration-300">
-      <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl border border-slate-200/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 backdrop-blur-md shadow-lg space-y-6">
+    <div className="w-full min-h-screen flex items-center justify-center bg-[#F7FAFE] dark:bg-[#021329] px-4 py-12 transition-colors duration-300">
+      <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl border border-[#DCE8F6] dark:border-[#123361] bg-white dark:bg-[#051B38]/90 backdrop-blur-md shadow-xl shadow-[#041E42]/8 space-y-6">
         
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex p-3 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400">
+          <div className="inline-flex p-3 rounded-full bg-[#0084FF]/10 text-[#006EE6] dark:text-[#38A3FF]">
             <Lock size={24} />
           </div>
-          <h1 className="text-2xl font-black tracking-tight">Admin Portal Login</h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <h1 className="text-2xl font-black tracking-tight text-[#041E42] dark:text-white">Admin Portal Login</h1>
+          <p className="text-xs text-[#526680] dark:text-slate-400">
             Enter your administrative credentials to manage portfolio items.
           </p>
         </div>
@@ -65,7 +65,7 @@ const Login = () => {
           
           {/* Username */}
           <div className="space-y-1.5">
-            <label htmlFor="username" className="text-xs font-bold text-slate-500 dark:text-slate-400">Username</label>
+            <label htmlFor="username" className="text-xs font-bold text-[#526680] dark:text-slate-300">Username or Email</label>
             <div className="relative">
               <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                 <User size={16} />
@@ -76,15 +76,15 @@ const Login = () => {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
-                className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-955 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-purple-500 text-slate-800 dark:text-slate-250 transition-colors"
-                placeholder="Enter username"
+                className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-[#F7FAFE] dark:bg-[#021329] border border-[#DCE8F6] dark:border-[#123361] focus:outline-none focus:bg-white dark:focus:bg-[#051B38] focus:border-[#0084FF] text-[#041E42] dark:text-slate-200 transition-colors"
+                placeholder="Enter username or email"
               />
             </div>
           </div>
 
           {/* Password */}
           <div className="space-y-1.5">
-            <label htmlFor="password" className="text-xs font-bold text-slate-500 dark:text-slate-400">Password</label>
+            <label htmlFor="password" className="text-xs font-bold text-[#526680] dark:text-slate-300">Password</label>
             <div className="relative">
               <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                 <Lock size={16} />
@@ -95,7 +95,7 @@ const Login = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-955 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-purple-500 text-slate-800 dark:text-slate-250 transition-colors"
+                className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-[#F7FAFE] dark:bg-[#021329] border border-[#DCE8F6] dark:border-[#123361] focus:outline-none focus:bg-white dark:focus:bg-[#051B38] focus:border-[#0084FF] text-[#041E42] dark:text-slate-200 transition-colors"
                 placeholder="Enter password"
               />
             </div>
@@ -105,7 +105,7 @@ const Login = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-550 hover:to-indigo-550 shadow-md shadow-purple-500/10 cursor-pointer hover:shadow-purple-500/20 active:scale-99 transition-all disabled:opacity-50"
+            className="w-full py-3 rounded-xl text-sm font-bold text-white bg-[#0084FF] hover:bg-[#006EE6] shadow-md shadow-[#0084FF]/25 cursor-pointer hover:shadow-[#0084FF]/35 active:scale-99 transition-all disabled:opacity-50"
           >
             {isLoading ? 'Authenticating Admin...' : 'Authenticate Admin'}
           </button>

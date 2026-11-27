@@ -55,29 +55,29 @@ const Home = async () => {
   ];
 
   return (
-    <div className="w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
+    <div className="w-full bg-white dark:bg-[#021329] text-[#041E42] dark:text-slate-100 transition-colors duration-300">
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-12 pb-20 sm:pb-28">
+      <section className="relative overflow-hidden pt-12 pb-20 sm:pb-28 bg-gradient-to-b from-white via-[#F9FCFF] to-white dark:from-[#021329] dark:via-[#041A36] dark:to-[#021329]">
         {/* Background Gradients */}
-        <div className="absolute top-1/4 left-1/10 w-72 h-72 bg-purple-500/10 dark:bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-1/3 right-1/10 w-96 h-96 bg-indigo-500/10 dark:bg-indigo-600/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/4 left-1/10 w-72 h-72 bg-[#0084FF]/10 dark:bg-[#0084FF]/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/3 right-1/10 w-96 h-96 bg-[#041E42]/5 dark:bg-[#38A3FF]/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-8">
             {/* Info Column */}
             <div className="flex-1 text-center lg:text-left space-y-6 max-w-2xl lg:max-w-none animate-slide-up">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
-                <Zap size={12} className="fill-purple-500" /> Available for Hire
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0084FF]/10 text-[#006EE6] dark:text-[#38A3FF] border border-[#0084FF]/25">
+                <Zap size={12} className="fill-[#0084FF] text-[#0084FF]" /> Available for Hire
               </span>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-slate-900 dark:text-white">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-[#041E42] dark:text-white">
                 Hi, I'm{" "}
-                <span className="bg-gradient-to-r from-purple-500 via-violet-600 to-indigo-500 text-transparent bg-clip-text">
+                <span className="bg-gradient-to-r from-[#041E42] via-[#006EE6] to-[#0084FF] dark:from-[#38A3FF] dark:to-[#0084FF] text-transparent bg-clip-text">
                   {profile.name}
                 </span>
               </h1>
 
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-700 dark:text-slate-355 min-h-[40px]">
+              <h2 className="text-xl sm:text-2xl font-bold text-[#3B4F6B] dark:text-slate-300 min-h-[40px]">
                 <Typewriter
                   texts={
                     profile.title
@@ -96,7 +96,7 @@ const Home = async () => {
                 />
               </h2>
 
-              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-base sm:text-lg text-[#526680] dark:text-slate-300 leading-relaxed">
                 {profile.shortBio}
               </p>
 
@@ -104,7 +104,7 @@ const Home = async () => {
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-4">
                 <Link
                   href="/contact"
-                  className="flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 shadow-lg shadow-purple-500/20 hover:shadow-purple-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+                  className="flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-bold text-white bg-[#0084FF] hover:bg-[#006EE6] shadow-lg shadow-[#0084FF]/25 hover:shadow-[#0084FF]/35 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
                 >
                   Hire Me
                   <ArrowRight size={16} />
@@ -115,11 +115,11 @@ const Home = async () => {
                       href={profile.resumeUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-800 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+                      className="flex items-center gap-2 px-6 py-3.5 rounded-full text-sm font-bold bg-white dark:bg-[#051B38] text-[#041E42] dark:text-slate-200 hover:bg-[#F4F8FD] dark:hover:bg-[#09244A] border border-[#DCE8F6] dark:border-[#123361] hover:border-[#0084FF]/40 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer shadow-sm"
                     >
                       <Eye
                         size={16}
-                        className="text-purple-600 dark:text-purple-400"
+                        className="text-[#0084FF] dark:text-[#38A3FF]"
                       />
                       View Resume
                     </a>
@@ -135,9 +135,9 @@ const Home = async () => {
                       download
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-850 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+                      className="flex items-center gap-2 px-6 py-3.5 rounded-full text-sm font-bold bg-white dark:bg-[#051B38] text-[#041E42] dark:text-slate-200 hover:bg-[#F4F8FD] dark:hover:bg-[#09244A] border border-[#DCE8F6] dark:border-[#123361] hover:border-[#0084FF]/40 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer shadow-sm"
                     >
-                      <Download size={16} />
+                      <Download size={16} className="text-[#041E42] dark:text-[#38A3FF]" />
                       Download CV
                     </a>
                   </>
@@ -148,19 +148,19 @@ const Home = async () => {
             {/* Avatar Column */}
             <div className="flex-1 flex justify-center items-center relative animate-fade-in w-full min-h-[420px] sm:min-h-[520px] py-12">
               {/* Soft Ambient Background Blur Glow */}
-              <div className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-purple-600/20 to-indigo-600/10 blur-3xl pointer-events-none z-0" />
+              <div className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-[#0084FF]/20 to-[#041E42]/10 blur-3xl pointer-events-none z-0" />
 
               {/* Composition Container */}
               <div className="relative w-64 h-72 sm:w-80 sm:h-[360px] flex justify-center items-center">
-                {/* Layer 1: Spin Glow Ring (Neon Aura) */}
-                <div className="absolute inset-[-8px] sm:inset-[-12px] rounded-[3.25rem] bg-gradient-to-tr from-purple-500 via-fuchsia-500 to-indigo-500 blur-xl opacity-50 dark:opacity-40 animate-[spin_15s_linear_infinite] z-0" />
+                {/* Layer 1: Spin Glow Ring (Brand Electric Blue Aura) */}
+                <div className="absolute inset-[-8px] sm:inset-[-12px] rounded-[3.25rem] bg-gradient-to-tr from-[#0084FF] via-[#38A3FF] to-[#041E42] blur-xl opacity-35 dark:opacity-45 animate-[spin_15s_linear_infinite] z-0" />
 
                 {/* Layer 2: Outer Rotating Dashed Orbit Ring */}
-                <div className="absolute w-[112%] h-[112%] rounded-[3.5rem] border border-dashed border-purple-500/20 dark:border-purple-400/25 animate-[spin_50s_linear_infinite] z-0 pointer-events-none" />
+                <div className="absolute w-[112%] h-[112%] rounded-[3.5rem] border border-dashed border-[#0084FF]/30 dark:border-[#38A3FF]/30 animate-[spin_50s_linear_infinite] z-0 pointer-events-none" />
 
                 {/* Layer 3: Tech Grid Dot Matrix Backdrop */}
                 <div
-                  className="absolute w-40 h-40 sm:w-56 sm:h-56 -right-6 sm:-right-10 -top-6 sm:-top-8 z-0 opacity-30 dark:opacity-15 text-indigo-500 dark:text-indigo-400"
+                  className="absolute w-40 h-40 sm:w-56 sm:h-56 -right-6 sm:-right-10 -top-6 sm:-top-8 z-0 opacity-35 dark:opacity-20 text-[#0084FF] dark:text-[#38A3FF]"
                   style={{
                     backgroundImage:
                       "radial-gradient(currentColor 2px, transparent 2px)",
@@ -169,27 +169,27 @@ const Home = async () => {
                 />
 
                 {/* Layer 4: Interactive Floating Tech Badges */}
-                {/* Badge 1: Top-Left (Full-Stack Badge with Pulsing Light) */}
-                <div className="absolute -left-10 sm:-left-16 top-[20%] z-20 px-4 py-2 rounded-2xl bg-white/70 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/50 dark:border-slate-800/50 shadow-xl flex items-center gap-2 animate-[float_5s_ease-in-out_infinite] pointer-events-none">
+                {/* Badge 1: Top-Left */}
+                <div className="absolute -left-10 sm:-left-16 top-[20%] z-20 px-4 py-2 rounded-2xl bg-white/95 dark:bg-[#051B38]/90 backdrop-blur-md border border-[#DCE8F6] dark:border-[#163B6E] shadow-xl shadow-[#041E42]/8 flex items-center gap-2 animate-[float_5s_ease-in-out_infinite] pointer-events-none">
                   <span className="flex h-2 w-2 relative">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                   </span>
-                  <span className="flex items-center gap-1 text-[10px] sm:text-xs font-bold text-slate-700 dark:text-slate-200 tracking-wide whitespace-nowrap">
-                    <Zap size={13} className="text-amber-500 fill-amber-500/20" /> Full-Stack
+                  <span className="flex items-center gap-1 text-[10px] sm:text-xs font-bold text-[#041E42] dark:text-slate-200 tracking-wide whitespace-nowrap">
+                    <Zap size={13} className="text-[#0084FF] fill-[#0084FF]/20" /> Full-Stack
                   </span>
                 </div>
 
-                {/* Badge 2: Bottom-Right (Creative Interactive Badge) */}
-                <div className="absolute -right-8 sm:-right-14 bottom-[20%] z-20 px-4 py-2 rounded-2xl bg-white/70 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/50 dark:border-slate-800/50 shadow-xl flex items-center gap-1.5 animate-[float-reverse_6s_ease-in-out_infinite] pointer-events-none">
-                  <Rocket size={13} className="text-purple-500 fill-purple-500/20" />
-                  <span className="text-[10px] sm:text-xs font-bold text-slate-700 dark:text-slate-200 tracking-wide whitespace-nowrap">
-                    Interactive Dev
+                {/* Badge 2: Bottom-Right */}
+                <div className="absolute -right-8 sm:-right-14 bottom-[20%] z-20 px-4 py-2 rounded-2xl bg-white/95 dark:bg-[#051B38]/90 backdrop-blur-md border border-[#DCE8F6] dark:border-[#163B6E] shadow-xl shadow-[#041E42]/8 flex items-center gap-1.5 animate-[float-reverse_6s_ease-in-out_infinite] pointer-events-none">
+                  <Rocket size={13} className="text-[#0084FF] fill-[#0084FF]/20" />
+                  <span className="text-[10px] sm:text-xs font-bold text-[#041E42] dark:text-slate-200 tracking-wide whitespace-nowrap">
+                    AWS &amp; DevOps
                   </span>
                 </div>
 
                 {/* Layer 5: Main Avatar Card (Squircle Card Layout) */}
-                <div className="relative z-10 w-full h-full rounded-[2.75rem] overflow-hidden border-[6px] border-slate-50 dark:border-slate-950 shadow-2xl hover:scale-[1.03] hover:rotate-1 transition-all duration-500 group cursor-pointer bg-slate-100 dark:bg-slate-900">
+                <div className="relative z-10 w-full h-full rounded-[2.75rem] overflow-hidden border-[6px] border-white dark:border-[#021329] shadow-2xl shadow-[#0084FF]/15 hover:scale-[1.03] hover:rotate-1 transition-all duration-500 group cursor-pointer bg-[#F1F6FC] dark:bg-[#051B38]">
                   {profile.avatarUrl ? (
                     <Image
                       src={optimizeImage(profile.avatarUrl, 500)}
@@ -200,10 +200,10 @@ const Home = async () => {
                       priority
                     />
                   ) : (
-                    <div className="w-full h-full bg-slate-200 dark:bg-slate-800 animate-pulse" />
+                    <div className="w-full h-full bg-[#E2ECF7] dark:bg-[#09244A] animate-pulse" />
                   )}
                   {/* Overlay Gradient on Hover */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-purple-900/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#041E42]/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
                 </div>
               </div>
             </div>
@@ -212,18 +212,18 @@ const Home = async () => {
       </section>
 
       {/* Stats Counter Section */}
-      <section className="bg-white/40 dark:bg-slate-900/40 backdrop-blur-sm py-10 border-y border-slate-200/50 dark:border-slate-800/60 transition-colors">
+      <section className="bg-[#F7FAFE] dark:bg-[#051B38]/55 backdrop-blur-sm py-10 border-y border-[#E2ECF7] dark:border-[#123361] transition-colors">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-slate-800">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4 divide-y md:divide-y-0 md:divide-x divide-[#DCE8F6] dark:divide-[#123361]">
             {stats.map((stat) => (
               <div
                 key={stat.label}
                 className="flex flex-col items-center justify-center p-4 pt-0 md:pt-4"
               >
-                <span className="text-3xl sm:text-4xl font-extrabold text-purple-600 dark:text-purple-400">
+                <span className="text-3xl sm:text-4xl font-extrabold text-[#006EE6] dark:text-[#38A3FF]">
                   <CountUp value={stat.value} />
                 </span>
-                <span className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-semibold mt-1">
+                <span className="text-xs sm:text-sm text-[#526680] dark:text-slate-300 font-semibold mt-1">
                   {stat.label}
                 </span>
               </div>
@@ -233,21 +233,21 @@ const Home = async () => {
       </section>
 
       {/* Featured Projects Section */}
-      <section className="py-20 sm:py-24">
+      <section className="py-20 sm:py-24 bg-white dark:bg-[#021329]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-end justify-between mb-12">
             <div className="space-y-2">
-              <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+              <h2 className="text-3xl font-extrabold tracking-tight text-[#041E42] dark:text-white sm:text-4xl">
                 Featured Projects
               </h2>
-              <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400">
+              <p className="text-sm sm:text-base text-[#526680] dark:text-slate-300">
                 A selection of personal creations and client solutions I've
                 developed.
               </p>
             </div>
             <Link
               href="/projects"
-              className="flex items-center gap-1 text-sm font-bold text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors group cursor-pointer"
+              className="flex items-center gap-1 text-sm font-bold text-[#006EE6] dark:text-[#38A3FF] hover:text-[#0058BD] dark:hover:text-[#66B8FF] transition-colors group cursor-pointer"
             >
               View All Projects
               <ArrowRight
@@ -266,13 +266,13 @@ const Home = async () => {
       </section>
 
       {/* Services Section preview */}
-      <section className="py-20 sm:py-24 bg-white/50 dark:bg-slate-900/30 border-t border-slate-200/50 dark:border-slate-800/80 transition-colors">
+      <section className="py-20 sm:py-24 bg-[#F7FAFE] dark:bg-[#041833] border-t border-[#E2ECF7] dark:border-[#123361] transition-colors">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+            <h2 className="text-3xl font-extrabold tracking-tight text-[#041E42] dark:text-white sm:text-4xl">
               Professional Services
             </h2>
-            <p className="text-base text-slate-500 dark:text-slate-400">
+            <p className="text-base text-[#526680] dark:text-slate-300">
               I provide high-quality services to help businesses and start-ups
               scale their technical operations.
             </p>
@@ -282,18 +282,18 @@ const Home = async () => {
             {services.map((service) => (
               <div
                 key={service.id || service._id}
-                className="flex flex-col p-6 rounded-2xl border border-slate-200/60 dark:border-slate-800 bg-white dark:bg-slate-900/60 hover:shadow-xl hover:border-purple-500/30 transition-all duration-300 hover:-translate-y-1"
+                className="flex flex-col p-6 rounded-2xl border border-[#E2ECF7] dark:border-[#123361] bg-white dark:bg-[#051B38]/90 shadow-sm hover:shadow-xl hover:shadow-[#0084FF]/10 hover:border-[#0084FF]/40 transition-all duration-300 hover:-translate-y-1"
               >
-                <div className="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold mb-4">
-                  <Zap size={22} className="fill-purple-500/10" />
+                <div className="w-12 h-12 rounded-xl bg-[#0084FF]/10 text-[#006EE6] dark:text-[#38A3FF] flex items-center justify-center font-bold mb-4">
+                  <Zap size={22} className="fill-[#0084FF]/15" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 mb-2">
+                <h3 className="text-lg font-bold text-[#041E42] dark:text-slate-100 mb-2">
                   {service.title}
                 </h3>
-                <p className="text-sm text-slate-500 dark:text-slate-400 flex-1 leading-relaxed">
+                <p className="text-sm text-[#526680] dark:text-slate-300 flex-1 leading-relaxed">
                   {service.description}
                 </p>
-                <span className="text-xs font-bold text-slate-400 dark:text-slate-500 mt-4 block">
+                <span className="text-xs font-bold text-[#006EE6] dark:text-[#38A3FF] mt-4 block">
                   {service.price}
                 </span>
               </div>
@@ -303,7 +303,7 @@ const Home = async () => {
           <div className="text-center mt-12">
             <Link
               href="/services"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 shadow-md transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-bold text-white bg-[#041E42] hover:bg-[#072C5E] dark:bg-[#0084FF] dark:hover:bg-[#006EE6] shadow-md transition-all cursor-pointer"
             >
               See Detailed Services
               <ArrowRight size={16} />
@@ -313,36 +313,36 @@ const Home = async () => {
       </section>
 
       {/* Experience Timeline Section */}
-      <section className="py-20 sm:py-24 bg-slate-50 dark:bg-slate-950 transition-colors border-t border-slate-200/50 dark:border-slate-800/80">
+      <section className="py-20 sm:py-24 bg-white dark:bg-[#021329] transition-colors border-t border-[#E2ECF7] dark:border-[#123361]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-16 space-y-4">
-            <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+            <h2 className="text-3xl font-extrabold tracking-tight text-[#041E42] dark:text-white sm:text-4xl">
               Professional Experience
             </h2>
-            <p className="text-base text-slate-500 dark:text-slate-400">
+            <p className="text-base text-[#526680] dark:text-slate-300">
               A brief timeline of my professional roles and journey.
             </p>
           </div>
 
-          <div className="relative border-l-2 border-slate-200 dark:border-slate-800 ml-4 sm:ml-8 space-y-10">
+          <div className="relative border-l-2 border-[#D6E6FA] dark:border-[#163B6E] ml-4 sm:ml-8 space-y-10">
             {experiences.map((item) => (
               <div key={item.id || item._id} className="relative pl-6 sm:pl-8">
                 {/* Timeline Dot */}
-                <div className="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-purple-500 border-4 border-slate-50 dark:border-slate-955 shadow" />
+                <div className="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-[#0084FF] border-4 border-white dark:border-[#021329] shadow" />
 
                 <div className="space-y-1 text-left">
-                  <span className="flex items-center gap-1.5 text-xs text-purple-600 dark:text-purple-400 font-bold">
+                  <span className="flex items-center gap-1.5 text-xs text-[#006EE6] dark:text-[#38A3FF] font-bold">
                     <Calendar size={12} />
                     {item.period}
                   </span>
-                  <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">
+                  <h3 className="text-lg font-bold text-[#041E42] dark:text-slate-100">
                     {item.role}
                   </h3>
-                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-slate-500 dark:text-slate-400">
-                    <Briefcase size={13} />
+                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#526680] dark:text-slate-300">
+                    <Briefcase size={13} className="text-[#0084FF]" />
                     {item.company}
                   </span>
-                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed max-w-2xl">
+                  <p className="text-sm text-[#526680] dark:text-slate-300 mt-2 leading-relaxed max-w-2xl">
                     {item.description}
                   </p>
                 </div>
@@ -353,7 +353,7 @@ const Home = async () => {
           <div className="text-center mt-12">
             <Link
               href="/about"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-bold text-[#041E42] dark:text-white hover:bg-[#F4F8FD] dark:hover:bg-[#09244A] border border-[#DCE8F6] dark:border-[#123361] transition-all cursor-pointer"
             >
               Learn More About Me
               <ArrowRight size={16} />
@@ -363,14 +363,14 @@ const Home = async () => {
       </section>
 
       {/* Collaboration Call to Action */}
-      <section className="py-20 bg-gradient-to-r from-purple-900 via-indigo-950 to-slate-950 text-white text-center relative overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
+      <section className="py-20 bg-gradient-to-br from-[#021530] via-[#042147] to-[#07346E] text-white text-center relative overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#0084FF]/15 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative space-y-6">
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
             Have a project in mind? Let's build it together.
           </h2>
-          <p className="text-slate-350 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
+          <p className="text-slate-200 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
             I am currently accepting freelance contracts and consulting
             engagements. Reach out to discuss how I can help bring your ideas to
             life.
@@ -378,7 +378,7 @@ const Home = async () => {
           <div className="pt-4">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-full text-sm font-bold bg-white text-purple-900 hover:bg-slate-100 hover:scale-102 active:scale-98 transition-all cursor-pointer shadow-xl shadow-black/25"
+              className="inline-flex items-center gap-2 px-8 py-4 rounded-full text-sm font-bold bg-[#0084FF] text-white hover:bg-[#006EE6] hover:scale-102 active:scale-98 transition-all cursor-pointer shadow-xl shadow-[#0084FF]/30"
             >
               Start a Conversation
               <ArrowRight size={16} />

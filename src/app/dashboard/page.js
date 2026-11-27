@@ -68,21 +68,21 @@ const MessagesInbox = () => {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-          <span className="text-[11px] font-bold text-slate-450 dark:text-slate-500 uppercase tracking-wider">Unread Messages</span>
-          <span className="text-3xl font-extrabold text-purple-600 dark:text-purple-400 mt-2">{stats.unreadMessages}</span>
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#051B38] border border-[#E2ECF7] dark:border-[#123361] shadow-sm flex flex-col justify-between">
+          <span className="text-[11px] font-bold text-[#526680] dark:text-slate-400 uppercase tracking-wider">Unread Messages</span>
+          <span className="text-3xl font-extrabold text-[#006EE6] dark:text-[#38A3FF] mt-2">{stats.unreadMessages}</span>
         </div>
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-          <span className="text-[11px] font-bold text-slate-450 dark:text-slate-500 uppercase tracking-wider">Total Messages</span>
-          <span className="text-3xl font-extrabold text-slate-705 dark:text-slate-350 mt-2">{stats.totalMessages}</span>
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#051B38] border border-[#E2ECF7] dark:border-[#123361] shadow-sm flex flex-col justify-between">
+          <span className="text-[11px] font-bold text-[#526680] dark:text-slate-400 uppercase tracking-wider">Total Messages</span>
+          <span className="text-3xl font-extrabold text-[#041E42] dark:text-slate-200 mt-2">{stats.totalMessages}</span>
         </div>
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-          <span className="text-[11px] font-bold text-slate-450 dark:text-slate-500 uppercase tracking-wider">Total Projects</span>
-          <span className="text-3xl font-extrabold text-slate-705 dark:text-slate-350 mt-2">{stats.projectsCount}</span>
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#051B38] border border-[#E2ECF7] dark:border-[#123361] shadow-sm flex flex-col justify-between">
+          <span className="text-[11px] font-bold text-[#526680] dark:text-slate-400 uppercase tracking-wider">Total Projects</span>
+          <span className="text-3xl font-extrabold text-[#041E42] dark:text-slate-200 mt-2">{stats.projectsCount}</span>
         </div>
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-          <span className="text-[11px] font-bold text-slate-450 dark:text-slate-500 uppercase tracking-wider">Active Services</span>
-          <span className="text-3xl font-extrabold text-slate-705 dark:text-slate-350 mt-2">{stats.servicesCount}</span>
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#051B38] border border-[#E2ECF7] dark:border-[#123361] shadow-sm flex flex-col justify-between">
+          <span className="text-[11px] font-bold text-[#526680] dark:text-slate-400 uppercase tracking-wider">Active Services</span>
+          <span className="text-3xl font-extrabold text-[#041E42] dark:text-slate-200 mt-2">{stats.servicesCount}</span>
         </div>
       </div>
 

@@ -28,15 +28,15 @@ const Navbar = () => {
   const isActive = (path) => pathname === path;
 
   return (
-    <nav className="sticky top-0 z-50 w-full glass border-b border-slate-200/20 bg-white/70 dark:bg-slate-950/70 transition-all duration-300">
+    <nav className="sticky top-0 z-50 w-full glass border-b border-[#E2ECF7] dark:border-[#123361] bg-white/90 dark:bg-[#021329]/85 transition-all duration-300">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 font-bold text-xl tracking-tight text-slate-900 dark:text-white group" suppressHydrationWarning={true}>
-            <span className="bg-gradient-to-r from-purple-500 to-indigo-500 text-transparent bg-clip-text font-black group-hover:opacity-80 transition-opacity">
+          <Link href="/" className="flex items-center gap-2 font-bold text-xl tracking-tight text-[#041E42] dark:text-white group" suppressHydrationWarning={true}>
+            <span className="bg-gradient-to-r from-[#041E42] via-[#006EE6] to-[#0084FF] dark:from-[#38A3FF] dark:to-[#0084FF] text-transparent bg-clip-text font-black group-hover:opacity-80 transition-opacity">
               &lt;P/&gt;
             </span>
-            <span className="hover:text-purple-500 transition-colors">Parves Mosarof</span>
+            <span className="hover:text-[#0084FF] transition-colors">Parves Mosarof</span>
           </Link>
 
           {/* Desktop Navigation Links */}
@@ -45,16 +45,16 @@ const Navbar = () => {
               <Link
                 key={link.name}
                 href={link.path}
-                className={`relative px-1 py-2 text-sm font-medium transition-colors hover:text-purple-500 ${
+                className={`relative px-1 py-2 text-sm font-semibold transition-colors hover:text-[#0084FF] ${
                   isActive(link.path)
-                    ? 'text-purple-600 dark:text-purple-400 font-semibold'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'text-[#006EE6] dark:text-[#38A3FF]'
+                    : 'text-[#3B4F6B] dark:text-slate-300'
                 }`}
                 suppressHydrationWarning={true}
               >
                 {link.name}
                 {isActive(link.path) && (
-                  <span className="absolute bottom-0 left-0 w-full h-[2px] bg-purple-500 rounded-full animate-fade-in" />
+                  <span className="absolute bottom-0 left-0 w-full h-[2.5px] bg-[#0084FF] rounded-full animate-fade-in" />
                 )}
               </Link>
             ))}
@@ -62,13 +62,13 @@ const Navbar = () => {
             {/* Theme Toggle Button */}
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all duration-300"
+              className="p-2 rounded-full text-[#3B4F6B] dark:text-slate-300 hover:bg-[#F1F6FC] dark:hover:bg-[#09244A] transition-all duration-300 cursor-pointer"
               aria-label="Toggle Theme"
             >
               {theme === 'dark' ? (
                 <Sun className="h-5 w-5 text-amber-400 hover:rotate-45 transition-transform" />
               ) : (
-                <Moon className="h-5 w-5 text-slate-700 hover:-rotate-12 transition-transform" />
+                <Moon className="h-5 w-5 text-[#041E42] hover:-rotate-12 transition-transform" />
               )}
             </button>
           </div>
@@ -78,16 +78,16 @@ const Navbar = () => {
             {/* Theme Toggle for Mobile */}
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-850 transition-all"
+              className="p-2 rounded-full text-[#3B4F6B] dark:text-slate-300 hover:bg-[#F1F6FC] dark:hover:bg-[#09244A] transition-all"
               aria-label="Toggle Theme"
             >
-              {theme === 'dark' ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5 text-slate-700" />}
+              {theme === 'dark' ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5 text-[#041E42]" />}
             </button>
 
             {/* Hamburger Menu Toggle */}
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
+              className="p-2 rounded-lg text-[#3B4F6B] dark:text-slate-300 hover:bg-[#F1F6FC] dark:hover:bg-[#09244A] transition-all"
               aria-label="Toggle Menu"
             >
               {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -97,7 +97,7 @@ const Navbar = () => {
       </div>
 
       {/* Mobile Drawer */}
-      <div className={`md:hidden border-t border-slate-200/10 bg-white dark:bg-slate-950 transition-all duration-300 ease-in-out overflow-hidden ${
+      <div className={`md:hidden border-t border-[#E2ECF7] dark:border-[#123361] bg-white dark:bg-[#021329] transition-all duration-300 ease-in-out overflow-hidden ${
         isOpen ? 'max-h-64 opacity-100' : 'max-h-0 opacity-0 pointer-events-none'
       }`}>
         <div className="px-2 pt-2 pb-4 space-y-1 sm:px-3">
@@ -108,8 +108,8 @@ const Navbar = () => {
               onClick={() => setIsOpen(false)}
               className={`block px-3 py-2.5 rounded-md text-base font-medium transition-colors ${
                 isActive(link.path)
-                  ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 font-semibold'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900'
+                  ? 'bg-[#0084FF]/10 text-[#006EE6] dark:text-[#38A3FF] font-semibold'
+                  : 'text-[#3B4F6B] dark:text-slate-300 hover:bg-[#F1F6FC] dark:hover:bg-[#09244A]'
               }`}
               suppressHydrationWarning={true}
             >

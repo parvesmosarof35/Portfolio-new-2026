@@ -67,15 +67,15 @@ const Contact = () => {
   };
 
   return (
-    <div className="w-full bg-slate-50 dark:bg-slate-955 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300 py-12">
+    <div className="w-full bg-white dark:bg-[#021329] text-[#041E42] dark:text-slate-100 transition-colors duration-300 py-12">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 animate-fade-in">
         
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto space-y-4">
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#041E42] dark:text-white">
             Get in Touch
           </h1>
-          <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400">
+          <p className="text-sm sm:text-base text-[#526680] dark:text-slate-300">
             Have a project in mind, want to hire me, or just want to connect? Send a message below.
           </p>
         </div>
@@ -85,41 +85,41 @@ const Contact = () => {
           
           {/* Info Details Column */}
           <div className="lg:col-span-2 space-y-6">
-            <h2 className="text-xl font-bold">Contact Information</h2>
+            <h2 className="text-xl font-bold text-[#041E42] dark:text-white">Contact Information</h2>
             
             <div className="space-y-4">
               
-              <div className="flex gap-4 p-4 rounded-xl border border-slate-200/50 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-                <div className="p-2.5 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 shrink-0">
+              <div className="flex gap-4 p-4 rounded-xl border border-[#E2ECF7] dark:border-[#123361] bg-white dark:bg-[#051B38] shadow-sm">
+                <div className="p-2.5 rounded-lg bg-[#0084FF]/10 text-[#006EE6] dark:text-[#38A3FF] shrink-0">
                   <Mail size={20} />
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold text-slate-450 dark:text-slate-500 uppercase tracking-wider">Email</h3>
-                  <a href={profile.email ? `mailto:${profile.email}` : '#'} className="text-sm font-semibold text-slate-700 dark:text-slate-350 hover:text-purple-500 transition-colors">
+                  <h3 className="text-xs font-bold text-[#526680] dark:text-slate-400 uppercase tracking-wider">Email</h3>
+                  <a href={profile.email ? `mailto:${profile.email}` : '#'} className="text-sm font-semibold text-[#041E42] dark:text-slate-200 hover:text-[#0084FF] transition-colors">
                     {profile.email || 'Loading...'}
                   </a>
                 </div>
               </div>
 
-              <div className="flex gap-4 p-4 rounded-xl border border-slate-200/50 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-                <div className="p-2.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shrink-0">
+              <div className="flex gap-4 p-4 rounded-xl border border-[#E2ECF7] dark:border-[#123361] bg-white dark:bg-[#051B38] shadow-sm">
+                <div className="p-2.5 rounded-lg bg-[#041E42]/8 dark:bg-[#0084FF]/15 text-[#041E42] dark:text-[#38A3FF] shrink-0">
                   <Phone size={20} />
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold text-slate-450 dark:text-slate-500 uppercase tracking-wider">Call / WhatsApp</h3>
-                  <a href={profile.whatsapp || '#'} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-slate-700 dark:text-slate-350 hover:text-indigo-500 transition-colors">
+                  <h3 className="text-xs font-bold text-[#526680] dark:text-slate-400 uppercase tracking-wider">Call / WhatsApp</h3>
+                  <a href={profile.whatsapp || '#'} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#041E42] dark:text-slate-200 hover:text-[#0084FF] transition-colors">
                     {profile.phone || 'Loading...'}
                   </a>
                 </div>
               </div>
 
-              <div className="flex gap-4 p-4 rounded-xl border border-slate-200/50 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+              <div className="flex gap-4 p-4 rounded-xl border border-[#E2ECF7] dark:border-[#123361] bg-white dark:bg-[#051B38] shadow-sm">
                 <div className="p-2.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
                   <MapPin size={20} />
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold text-slate-450 dark:text-slate-500 uppercase tracking-wider">Location</h3>
-                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                  <h3 className="text-xs font-bold text-[#526680] dark:text-slate-400 uppercase tracking-wider">Location</h3>
+                  <p className="text-sm font-semibold text-[#041E42] dark:text-slate-200">
                     {profile.location || 'Dhaka, Bangladesh'}
                   </p>
                 </div>
@@ -127,11 +127,11 @@ const Contact = () => {
 
             </div>
 
-            <div className="p-5 rounded-2xl bg-gradient-to-br from-purple-550/5 to-indigo-500/5 border border-purple-500/10 space-y-2">
-              <h3 className="font-bold text-sm text-purple-600 dark:text-purple-400 flex items-center gap-1">
+            <div className="p-5 rounded-2xl bg-[#F7FAFE] dark:bg-[#051B38] border border-[#DCE8F6] dark:border-[#123361] space-y-2">
+              <h3 className="font-bold text-sm text-[#006EE6] dark:text-[#38A3FF] flex items-center gap-1">
                 <MessageSquare size={16} /> Fast Response
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-[#526680] dark:text-slate-300 leading-relaxed">
                 Messages sent via this contact form go directly to my dashboard inbox. I typically reply within 24 hours.
               </p>
             </div>
@@ -139,8 +139,8 @@ const Contact = () => {
 
           {/* Form Column */}
           <div className="lg:col-span-3">
-            <div className="p-6 sm:p-8 rounded-2xl border border-slate-200/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 shadow-sm space-y-6">
-              <h2 className="text-xl font-bold">Send a Message</h2>
+            <div className="p-6 sm:p-8 rounded-2xl border border-[#E2ECF7] dark:border-[#123361] bg-white dark:bg-[#051B38]/80 shadow-sm space-y-6">
+              <h2 className="text-xl font-bold text-[#041E42] dark:text-white">Send a Message</h2>
               
               {submitted && (
                 <div className="flex items-start gap-3 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 animate-slide-up">
@@ -159,77 +159,77 @@ const Contact = () => {
                   
                   {/* Name */}
                   <div className="space-y-1.5">
-                    <label htmlFor="name" className="text-xs font-bold text-slate-500 dark:text-slate-400">Your Name</label>
+                    <label htmlFor="name" className="text-xs font-bold text-[#526680] dark:text-slate-300">Your Name</label>
                     <input
                       type="text"
                       id="name"
                       name="name"
                       value={formData.name}
                       onChange={handleChange}
-                      className={`w-full px-4 py-2.5 text-xs rounded-xl bg-slate-550/5 dark:bg-slate-950 border focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-purple-500 transition-colors ${
-                        errors.name ? 'border-red-500' : 'border-slate-200 dark:border-slate-800'
+                      className={`w-full px-4 py-2.5 text-xs rounded-xl bg-[#F7FAFE] dark:bg-[#021329] border focus:outline-none focus:bg-white dark:focus:bg-[#051B38] focus:border-[#0084FF] transition-colors ${
+                        errors.name ? 'border-red-500' : 'border-[#DCE8F6] dark:border-[#123361]'
                       }`}
                       placeholder="e.g. John Doe"
                     />
-                    {errors.name && <p className="text-[10px] text-red-550 dark:text-red-400 font-medium">{errors.name}</p>}
+                    {errors.name && <p className="text-[10px] text-red-600 dark:text-red-400 font-medium">{errors.name}</p>}
                   </div>
 
                   {/* Email */}
                   <div className="space-y-1.5">
-                    <label htmlFor="email" className="text-xs font-bold text-slate-500 dark:text-slate-400">Your Email</label>
+                    <label htmlFor="email" className="text-xs font-bold text-[#526680] dark:text-slate-300">Your Email</label>
                     <input
                       type="email"
                       id="email"
                       name="email"
                       value={formData.email}
                       onChange={handleChange}
-                      className={`w-full px-4 py-2.5 text-xs rounded-xl bg-slate-550/5 dark:bg-slate-950 border focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-purple-500 transition-colors ${
-                        errors.email ? 'border-red-500' : 'border-slate-200 dark:border-slate-800'
+                      className={`w-full px-4 py-2.5 text-xs rounded-xl bg-[#F7FAFE] dark:bg-[#021329] border focus:outline-none focus:bg-white dark:focus:bg-[#051B38] focus:border-[#0084FF] transition-colors ${
+                        errors.email ? 'border-red-500' : 'border-[#DCE8F6] dark:border-[#123361]'
                       }`}
                       placeholder="e.g. john@example.com"
                     />
-                    {errors.email && <p className="text-[10px] text-red-550 dark:text-red-400 font-medium">{errors.email}</p>}
+                    {errors.email && <p className="text-[10px] text-red-600 dark:text-red-400 font-medium">{errors.email}</p>}
                   </div>
 
                 </div>
 
                 {/* Subject */}
                 <div className="space-y-1.5">
-                  <label htmlFor="subject" className="text-xs font-bold text-slate-500 dark:text-slate-400">Subject</label>
+                  <label htmlFor="subject" className="text-xs font-bold text-[#526680] dark:text-slate-300">Subject</label>
                   <input
                     type="text"
                     id="subject"
                     name="subject"
                     value={formData.subject}
                     onChange={handleChange}
-                    className={`w-full px-4 py-2.5 text-xs rounded-xl bg-slate-550/5 dark:bg-slate-950 border focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-purple-500 transition-colors ${
-                      errors.subject ? 'border-red-500' : 'border-slate-200 dark:border-slate-800'
+                    className={`w-full px-4 py-2.5 text-xs rounded-xl bg-[#F7FAFE] dark:bg-[#021329] border focus:outline-none focus:bg-white dark:focus:bg-[#051B38] focus:border-[#0084FF] transition-colors ${
+                      errors.subject ? 'border-red-500' : 'border-[#DCE8F6] dark:border-[#123361]'
                     }`}
                     placeholder="How can I help you?"
                   />
-                  {errors.subject && <p className="text-[10px] text-red-550 dark:text-red-400 font-medium">{errors.subject}</p>}
+                  {errors.subject && <p className="text-[10px] text-red-600 dark:text-red-400 font-medium">{errors.subject}</p>}
                 </div>
 
                 {/* Message */}
                 <div className="space-y-1.5">
-                  <label htmlFor="message" className="text-xs font-bold text-slate-500 dark:text-slate-400">Message</label>
+                  <label htmlFor="message" className="text-xs font-bold text-[#526680] dark:text-slate-300">Message</label>
                   <textarea
                     id="message"
                     name="message"
                     rows="5"
                     value={formData.message}
                     onChange={handleChange}
-                    className={`w-full px-4 py-2.5 text-xs rounded-xl bg-slate-550/5 dark:bg-slate-950 border focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-purple-500 transition-colors resize-none ${
-                      errors.message ? 'border-red-500' : 'border-slate-200 dark:border-slate-800'
+                    className={`w-full px-4 py-2.5 text-xs rounded-xl bg-[#F7FAFE] dark:bg-[#021329] border focus:outline-none focus:bg-white dark:focus:bg-[#051B38] focus:border-[#0084FF] transition-colors resize-none ${
+                      errors.message ? 'border-red-500' : 'border-[#DCE8F6] dark:border-[#123361]'
                     }`}
                     placeholder="Type details of your project, duration, budget, etc."
                   />
-                  {errors.message && <p className="text-[10px] text-red-550 dark:text-red-400 font-medium">{errors.message}</p>}
+                  {errors.message && <p className="text-[10px] text-red-600 dark:text-red-400 font-medium">{errors.message}</p>}
                 </div>
 
                 <button
                   type="submit"
-                  className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-550 hover:to-indigo-550 shadow-md shadow-purple-500/10 cursor-pointer hover:shadow-purple-500/20 active:scale-99 transition-all"
+                  className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-bold text-white bg-[#0084FF] hover:bg-[#006EE6] shadow-md shadow-[#0084FF]/20 cursor-pointer hover:shadow-[#0084FF]/30 active:scale-99 transition-all"
                 >
                   <Send size={15} />
                   Send Message

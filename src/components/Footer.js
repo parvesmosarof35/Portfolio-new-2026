@@ -21,16 +21,16 @@ const Footer = () => {
   const emailUrl = profile?.email ? `mailto:${profile.email}` : "#";
 
   return (
-    <footer className="w-full bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800/80 transition-colors duration-300 py-10 mt-auto">
+    <footer className="w-full bg-[#F7FAFE] dark:bg-[#021024] border-t border-[#E2ECF7] dark:border-[#123361] transition-colors duration-300 py-10 mt-auto">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           {/* Logo & Info */}
           <div className="text-center md:text-left">
-            <span className="font-bold text-lg text-slate-800 dark:text-white">
+            <span className="font-extrabold text-lg text-[#041E42] dark:text-white">
               {profile?.name || "Portfolio"}
             </span>
-            <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-              Building responsive, high-performance web products.
+            <p className="text-sm text-[#526680] dark:text-slate-300 mt-1">
+              Building responsive, high-performance web & cloud products.
             </p>
           </div>
 
@@ -40,7 +40,7 @@ const Footer = () => {
               href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-purple-500 hover:text-purple-500 text-slate-600 dark:text-slate-300 transition-all duration-300 shadow-sm"
+              className="p-2.5 rounded-full bg-white dark:bg-[#051B38] border border-[#DCE8F6] dark:border-[#123361] hover:border-[#0084FF] hover:text-[#0084FF] text-[#3B4F6B] dark:text-slate-300 transition-all duration-300 shadow-sm hover:shadow-md hover:shadow-[#0084FF]/10"
               aria-label="GitHub"
               suppressHydrationWarning={true}
             >
@@ -50,7 +50,7 @@ const Footer = () => {
               href={linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-purple-500 hover:text-purple-500 text-slate-600 dark:text-slate-300 transition-all duration-300 shadow-sm"
+              className="p-2.5 rounded-full bg-white dark:bg-[#051B38] border border-[#DCE8F6] dark:border-[#123361] hover:border-[#0084FF] hover:text-[#0084FF] text-[#3B4F6B] dark:text-slate-300 transition-all duration-300 shadow-sm hover:shadow-md hover:shadow-[#0084FF]/10"
               aria-label="LinkedIn"
               suppressHydrationWarning={true}
             >
@@ -60,7 +60,7 @@ const Footer = () => {
               href={facebookUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-purple-500 hover:text-purple-500 text-slate-600 dark:text-slate-300 transition-all duration-300 shadow-sm"
+              className="p-2.5 rounded-full bg-white dark:bg-[#051B38] border border-[#DCE8F6] dark:border-[#123361] hover:border-[#0084FF] hover:text-[#0084FF] text-[#3B4F6B] dark:text-slate-300 transition-all duration-300 shadow-sm hover:shadow-md hover:shadow-[#0084FF]/10"
               aria-label="Facebook"
               suppressHydrationWarning={true}
             >
@@ -70,7 +70,7 @@ const Footer = () => {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-purple-500 hover:text-purple-500 text-slate-600 dark:text-slate-300 transition-all duration-300 shadow-sm"
+              className="p-2.5 rounded-full bg-white dark:bg-[#051B38] border border-[#DCE8F6] dark:border-[#123361] hover:border-[#0084FF] hover:text-[#0084FF] text-[#3B4F6B] dark:text-slate-300 transition-all duration-300 shadow-sm hover:shadow-md hover:shadow-[#0084FF]/10"
               aria-label="WhatsApp"
               suppressHydrationWarning={true}
             >
@@ -78,7 +78,7 @@ const Footer = () => {
             </a>
             <a
               href={emailUrl}
-              className="p-2.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-purple-500 hover:text-purple-500 text-slate-600 dark:text-slate-300 transition-all duration-300 shadow-sm"
+              className="p-2.5 rounded-full bg-white dark:bg-[#051B38] border border-[#DCE8F6] dark:border-[#123361] hover:border-[#0084FF] hover:text-[#0084FF] text-[#3B4F6B] dark:text-slate-300 transition-all duration-300 shadow-sm hover:shadow-md hover:shadow-[#0084FF]/10"
               aria-label="Email"
               suppressHydrationWarning={true}
             >
@@ -87,14 +87,14 @@ const Footer = () => {
           </div>
 
           {/* Quick links & Back to Top */}
-          <div className="flex items-center gap-6 text-sm text-slate-600 dark:text-slate-300">
+          <div className="flex items-center gap-6 text-sm text-[#526680] dark:text-slate-300">
             <span>
               &copy; {new Date().getFullYear()} {profile?.name || "Portfolio"}. All rights reserved.
             </span>
 
             <button
               onClick={scrollToTop}
-              className="flex items-center justify-center p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-purple-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer shadow-sm"
+              className="flex items-center justify-center p-2 rounded-lg bg-white dark:bg-[#051B38] border border-[#DCE8F6] dark:border-[#123361] text-[#3B4F6B] dark:text-slate-300 hover:text-[#0084FF] hover:border-[#0084FF]/40 hover:bg-[#F1F6FC] dark:hover:bg-[#09244A] transition-all cursor-pointer shadow-sm"
               title="Scroll to Top"
               aria-label="Scroll to Top"
             >

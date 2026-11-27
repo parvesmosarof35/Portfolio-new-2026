@@ -50,13 +50,13 @@ const ProjectGallery = ({ images = [], defaultImageUrl, title, videoUrl }) => {
           {videoUrl && (
             <button
               onClick={() => setActiveMedia({ type: "video", url: videoUrl })}
-              className={`w-24 h-14 sm:w-28 sm:h-18 rounded-lg overflow-hidden shrink-0 border-2 transition-all duration-300 cursor-pointer shadow-sm relative bg-slate-900 flex flex-col items-center justify-center gap-1 ${
+              className={`w-24 h-14 sm:w-28 sm:h-18 rounded-lg overflow-hidden shrink-0 border-2 transition-all duration-300 cursor-pointer shadow-sm relative bg-[#041E42] flex flex-col items-center justify-center gap-1 ${
                 activeMedia.type === "video"
-                  ? "border-purple-600 scale-[1.03] shadow-md shadow-purple-500/20 text-purple-400"
-                  : "border-slate-800 opacity-75 hover:opacity-100 text-slate-400"
+                  ? "border-[#0084FF] scale-[1.03] shadow-md shadow-[#0084FF]/25 text-[#38A3FF]"
+                  : "border-[#123361] opacity-75 hover:opacity-100 text-slate-300"
               }`}
             >
-              <div className="w-7 h-7 rounded-full bg-purple-600/90 text-white flex items-center justify-center shadow-md">
+              <div className="w-7 h-7 rounded-full bg-[#0084FF] text-white flex items-center justify-center shadow-md">
                 <Play size={14} className="fill-current ml-0.5" />
               </div>
               <span className="text-[10px] font-bold tracking-tight">Video Demo</span>
@@ -70,8 +70,8 @@ const ProjectGallery = ({ images = [], defaultImageUrl, title, videoUrl }) => {
               onClick={() => setActiveMedia({ type: "image", url: imgUrl })}
               className={`w-20 h-14 sm:w-28 sm:h-18 rounded-lg overflow-hidden shrink-0 border-2 transition-all duration-300 cursor-pointer shadow-sm relative ${
                 activeMedia.type === "image" && activeMedia.url === imgUrl
-                  ? "border-purple-650 scale-[1.03] shadow-md shadow-purple-500/10"
-                  : "border-transparent opacity-60 hover:opacity-100"
+                  ? "border-[#0084FF] scale-[1.03] shadow-md shadow-[#0084FF]/20"
+                  : "border-transparent opacity-65 hover:opacity-100"
               }`}
             >
               <Image

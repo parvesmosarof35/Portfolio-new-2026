@@ -51,24 +51,24 @@ export default function DashboardLayout({ children }) {
 
   if (!mounted || !auth) {
     return (
-      <div className="w-full min-h-screen bg-slate-950 text-white flex items-center justify-center">
+      <div className="w-full min-h-screen bg-[#F7FAFE] dark:bg-[#021329] text-[#041E42] dark:text-white flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs text-slate-400">Authenticating session...</p>
+          <div className="w-8 h-8 border-4 border-[#0084FF] border-t-transparent rounded-full animate-spin" />
+          <p className="text-xs text-[#526680] dark:text-slate-400">Authenticating session...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full min-h-screen bg-slate-50 dark:bg-slate-955 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col md:flex-row transition-colors duration-300">
+    <div className="w-full min-h-screen bg-[#F7FAFE] dark:bg-[#021329] text-[#041E42] dark:text-slate-100 flex flex-col md:flex-row transition-colors duration-300">
       
       {/* Sidebar navigation */}
-      <aside className="w-full md:w-64 md:sticky md:top-0 md:h-screen shrink-0 bg-white dark:bg-slate-900 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800 p-4 md:p-6 space-y-6 flex flex-col justify-between">
+      <aside className="w-full md:w-64 md:sticky md:top-0 md:h-screen shrink-0 bg-white dark:bg-[#051B38] border-b md:border-b-0 md:border-r border-[#E2ECF7] dark:border-[#123361] p-4 md:p-6 space-y-6 flex flex-col justify-between">
         <div className="space-y-6">
-          <div className="pb-4 border-b border-slate-200/50 dark:border-slate-800">
-            <h2 className="text-sm font-black text-purple-600 dark:text-purple-400 uppercase tracking-widest">Admin Dashboard</h2>
-            <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">Manage public profile dynamically</p>
+          <div className="pb-4 border-b border-[#E2ECF7] dark:border-[#123361]">
+            <h2 className="text-sm font-black text-[#006EE6] dark:text-[#38A3FF] uppercase tracking-widest">Admin Dashboard</h2>
+            <p className="text-[10px] text-[#526680] dark:text-slate-400 mt-1">Manage public profile dynamically</p>
           </div>
 
           <nav className="space-y-1 flex flex-col">
@@ -78,8 +78,8 @@ export default function DashboardLayout({ children }) {
                 href={item.path}
                 className={`flex items-center gap-3 px-4 py-3 text-xs font-bold rounded-xl transition-all ${
                   isActive(item.path)
-                    ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/15 dark:border-purple-400/20'
-                    : 'text-slate-600 dark:text-slate-350 hover:bg-slate-50 dark:hover:bg-slate-850 hover:text-slate-800 dark:hover:text-slate-200'
+                    ? 'bg-[#0084FF]/10 text-[#006EE6] dark:text-[#38A3FF] border border-[#0084FF]/25'
+                    : 'text-[#3B4F6B] dark:text-slate-300 hover:bg-[#F1F6FC] dark:hover:bg-[#09244A] hover:text-[#041E42] dark:hover:text-white'
                 }`}
               >
                 {item.icon}
@@ -90,11 +90,11 @@ export default function DashboardLayout({ children }) {
         </div>
 
         {/* Bottom Actions */}
-        <div className="space-y-2 pt-6 border-t border-slate-200/50 dark:border-slate-800 mt-6 md:mt-0">
+        <div className="space-y-2 pt-6 border-t border-[#E2ECF7] dark:border-[#123361] mt-6 md:mt-0">
           {/* Back to Public Website */}
           <Link
             href="/"
-            className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold rounded-xl text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/5 transition-all"
+            className="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold rounded-xl text-[#006EE6] dark:text-[#38A3FF] hover:bg-[#0084FF]/8 transition-all"
           >
             <ArrowLeftRight size={16} />
             View Public Site
@@ -103,7 +103,7 @@ export default function DashboardLayout({ children }) {
           {/* Logout */}
           <button
             onClick={handleLogout}
-            className="flex items-center gap-3 w-full px-4 py-2.5 text-xs font-semibold rounded-xl text-red-655 dark:text-red-400 hover:bg-red-500/5 transition-all text-left cursor-pointer"
+            className="flex items-center gap-3 w-full px-4 py-2.5 text-xs font-semibold rounded-xl text-red-600 dark:text-red-400 hover:bg-red-500/8 transition-all text-left cursor-pointer"
           >
             <LogOut size={16} />
             Sign Out

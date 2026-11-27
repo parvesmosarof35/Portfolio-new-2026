@@ -10,9 +10,9 @@ const Services = async () => {
   const renderIcon = (iconName) => {
     const IconComp = Icons[iconName];
     if (IconComp) {
-      return <IconComp className="h-6 w-6 text-purple-600 dark:text-purple-400" />;
+      return <IconComp className="h-6 w-6 text-[#006EE6] dark:text-[#38A3FF]" />;
     }
-    return <Icons.HelpCircle className="h-6 w-6 text-purple-600 dark:text-purple-400" />;
+    return <Icons.HelpCircle className="h-6 w-6 text-[#006EE6] dark:text-[#38A3FF]" />;
   };
 
   const serviceBullets = {
@@ -43,14 +43,14 @@ const Services = async () => {
   };
 
   return (
-    <div className="w-full bg-slate-50 dark:bg-slate-955 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300 py-12">
+    <div className="w-full bg-white dark:bg-[#021329] text-[#041E42] dark:text-slate-100 transition-colors duration-300 py-12">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 animate-fade-in">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4">
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#041E42] dark:text-white">
             Professional Web Services
           </h1>
-          <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#526680] dark:text-slate-300 leading-relaxed">
             I offer reliable development and implementation services designed to scale your technical platforms. Below are the areas I specialize in.
           </p>
         </div>
@@ -60,36 +60,36 @@ const Services = async () => {
           {services.map((service) => (
             <div
               key={service.id || service._id}
-              className="flex flex-col p-6 sm:p-8 rounded-2xl border border-slate-200/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 shadow-sm hover:shadow-md hover:border-purple-500/20 transition-all duration-300"
+              className="flex flex-col p-6 sm:p-8 rounded-2xl border border-[#E2ECF7] dark:border-[#123361] bg-white dark:bg-[#051B38]/80 shadow-sm hover:shadow-xl hover:shadow-[#0084FF]/10 hover:border-[#0084FF]/40 transition-all duration-300"
             >
               {/* Header */}
               <div className="flex items-start justify-between gap-4">
-                <div className="p-3 rounded-xl bg-purple-500/10 dark:bg-purple-500/20">
+                <div className="p-3 rounded-xl bg-[#0084FF]/10 dark:bg-[#0084FF]/20">
                   {renderIcon(service.iconName)}
                 </div>
-                <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-350 border border-slate-200/10">
+                <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-[#F1F6FC] dark:bg-[#09244A] text-[#006EE6] dark:text-[#38A3FF] border border-[#DCE8F6] dark:border-[#163B6E]">
                   {service.price}
                 </span>
               </div>
 
-              <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 mt-5">
+              <h2 className="text-xl font-bold text-[#041E42] dark:text-slate-100 mt-5">
                 {service.title}
               </h2>
 
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+              <p className="text-sm text-[#526680] dark:text-slate-300 mt-2 leading-relaxed">
                 {service.description}
               </p>
 
               {/* Bullet details */}
-              <ul className="mt-6 space-y-2.5 flex-grow border-t border-slate-105 dark:border-slate-800/50 pt-5">
+              <ul className="mt-6 space-y-2.5 flex-grow border-t border-[#EDF3FA] dark:border-[#123361] pt-5">
                 {(serviceBullets[service.id] || [
                   "Custom development tailored to metrics",
                   "Cross-browser responsive styling tests",
                   "Optimized clean code standards",
                   "Detailed technical review",
                 ]).map((bullet, idx) => (
-                  <li key={idx} className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-                    <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
+                  <li key={idx} className="flex items-center gap-2 text-xs text-[#3B4F6B] dark:text-slate-300">
+                    <CheckCircle2 size={14} className="text-[#0084FF] shrink-0" />
                     {bullet}
                   </li>
                 ))}
@@ -98,7 +98,7 @@ const Services = async () => {
               <div className="mt-8 pt-4">
                 <Link
                   href="/contact"
-                  className="flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-500/5 hover:bg-purple-500/10 dark:bg-purple-400/5 dark:hover:bg-purple-400/10 border border-purple-500/10 hover:border-purple-500/20 transition-all cursor-pointer"
+                  className="flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl text-xs font-bold text-[#006EE6] dark:text-[#38A3FF] bg-[#0084FF]/8 hover:bg-[#0084FF] hover:text-white border border-[#0084FF]/20 transition-all cursor-pointer"
                 >
                   Inquire About This Service
                   <ArrowRight size={14} />
@@ -109,15 +109,15 @@ const Services = async () => {
         </div>
 
         {/* CTA section */}
-        <div className="bg-gradient-to-r from-purple-500/10 to-indigo-500/10 rounded-2xl border border-purple-500/10 p-8 text-center max-w-3xl mx-auto space-y-4">
+        <div className="bg-gradient-to-br from-[#021530] via-[#042147] to-[#07346E] text-white rounded-2xl border border-[#0084FF]/25 p-8 text-center max-w-3xl mx-auto space-y-4 shadow-xl shadow-[#041E42]/15">
           <h2 className="text-xl font-extrabold">Need a Custom Work Solution?</h2>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-xl mx-auto leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-200 max-w-xl mx-auto leading-relaxed">
             If your requirements don't fit into these categories, we can negotiate a custom contract. I can build tailored dashboards, scrapers, automated workflows, and more.
           </p>
           <div className="pt-2">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-bold text-white bg-purple-600 hover:bg-purple-550 shadow transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-6 py-3 rounded-full text-xs font-bold text-white bg-[#0084FF] hover:bg-[#006EE6] shadow-lg shadow-[#0084FF]/30 transition-all cursor-pointer"
             >
               Request Custom Quote
             </Link>

@@ -34,10 +34,10 @@ export const Typewriter = ({ texts, speed = 80, delayBetween = 2500 }) => {
 
   return (
     <span className="relative">
-      <span className="bg-gradient-to-r from-purple-600 via-indigo-600 to-indigo-550 dark:from-purple-400 dark:via-indigo-400 dark:to-indigo-300 bg-clip-text text-transparent font-extrabold">
+      <span className="bg-gradient-to-r from-[#041E42] via-[#006EE6] to-[#0084FF] dark:from-[#38A3FF] dark:via-[#0084FF] dark:to-[#7CC2FF] bg-clip-text text-transparent font-extrabold">
         {currentText}
       </span>
-      <span className="inline-block w-[3px] h-[0.9em] bg-purple-500 dark:bg-purple-400 ml-1.5 translate-y-[1px] animate-[pulse_1s_infinite]"></span>
+      <span className="inline-block w-[3px] h-[0.9em] bg-[#0084FF] dark:bg-[#38A3FF] ml-1.5 translate-y-[1px] animate-[pulse_1s_infinite]"></span>
     </span>
   );
 };
