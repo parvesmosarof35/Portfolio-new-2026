@@ -95,8 +95,8 @@ const Contact = () => {
                 </div>
                 <div>
                   <h3 className="text-xs font-bold text-slate-450 dark:text-slate-500 uppercase tracking-wider">Email</h3>
-                  <a href={`mailto:${profile.email}`} className="text-sm font-semibold text-slate-700 dark:text-slate-350 hover:text-purple-500 transition-colors">
-                    {profile.email}
+                  <a href={profile.email ? `mailto:${profile.email}` : '#'} className="text-sm font-semibold text-slate-700 dark:text-slate-350 hover:text-purple-500 transition-colors">
+                    {profile.email || 'Loading...'}
                   </a>
                 </div>
               </div>
@@ -107,8 +107,8 @@ const Contact = () => {
                 </div>
                 <div>
                   <h3 className="text-xs font-bold text-slate-450 dark:text-slate-500 uppercase tracking-wider">Call / WhatsApp</h3>
-                  <a href={profile.whatsapp} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-slate-700 dark:text-slate-350 hover:text-indigo-500 transition-colors">
-                    {profile.phone}
+                  <a href={profile.whatsapp || '#'} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-slate-700 dark:text-slate-350 hover:text-indigo-500 transition-colors">
+                    {profile.phone || 'Loading...'}
                   </a>
                 </div>
               </div>
@@ -120,7 +120,7 @@ const Contact = () => {
                 <div>
                   <h3 className="text-xs font-bold text-slate-450 dark:text-slate-500 uppercase tracking-wider">Location</h3>
                   <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                    {profile.location}
+                    {profile.location || 'Dhaka, Bangladesh'}
                   </p>
                 </div>
               </div>

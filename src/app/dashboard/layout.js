@@ -12,8 +12,12 @@ export default function DashboardLayout({ children }) {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const isAuthenticated = sessionStorage.getItem('admin_authenticated') === 'true';
+      const isAuthenticated =
+        sessionStorage.getItem('admin_authenticated') === 'true' &&
+        Boolean(sessionStorage.getItem('token'));
       if (!isAuthenticated) {
+        sessionStorage.removeItem('admin_authenticated');
+        sessionStorage.removeItem('token');
         router.replace('/login');
       } else {
         setAuth(true);
@@ -25,6 +29,7 @@ export default function DashboardLayout({ children }) {
   const handleLogout = () => {
     if (typeof window !== 'undefined') {
       sessionStorage.removeItem('admin_authenticated');
+      sessionStorage.removeItem('token');
       window.location.href = '/login';
     }
   };

@@ -1,76 +1,57 @@
-const getApiUrl = () => {
-  if (process.env.NEXT_PUBLIC_API_URL) {
-    return process.env.NEXT_PUBLIC_API_URL;
+import { connectDB } from "@/lib/mongodb";
+import { DEFAULT_PROFILE, ensureSeeded } from "@/lib/seedData";
+import { buildIdFilter, serializeDoc, serializeList } from "@/lib/serialize";
+import Profile from "@/models/Profile";
+import Project from "@/models/Project";
+import Service from "@/models/Service";
+import Experience from "@/models/Experience";
+
+async function withDb(fn, fallback) {
+  if (!process.env.DATABASE_URL) {
+    return fallback;
   }
-  return "https://portfolio-backend-silk-eight.vercel.app/api";
-};
+
+  try {
+    await connectDB();
+    await ensureSeeded();
+    return await fn();
+  } catch (error) {
+    console.error("Database fetch error in getPublicData:", error?.message || error);
+    return fallback;
+  }
+}
 
 export async function getProfile() {
-  try {
-    const res = await fetch(`${getApiUrl()}/profile`, {
-      next: { tags: ["profile"] },
-    });
-    if (!res.ok) return null;
-    const json = await res.json();
-    return json.data || json;
-  } catch (error) {
-    console.error("Error fetching profile:", error);
-    return null;
-  }
+  return withDb(async () => {
+    const profile = await Profile.findOne().lean();
+    return serializeDoc(profile) || DEFAULT_PROFILE;
+  }, DEFAULT_PROFILE);
 }
 
 export async function getProjects() {
-  try {
-    const res = await fetch(`${getApiUrl()}/projects`, {
-      next: { tags: ["projects"] },
-    });
-    if (!res.ok) return [];
-    const json = await res.json();
-    return json.data || json;
-  } catch (error) {
-    console.error("Error fetching projects:", error);
-    return [];
-  }
+  return withDb(async () => {
+    const projects = await Project.find().sort({ createdAt: -1 }).lean();
+    return serializeList(projects);
+  }, []);
 }
 
 export async function getProjectById(id) {
-  try {
-    const res = await fetch(`${getApiUrl()}/projects/${id}`, {
-      next: { tags: [`project-${id}`, "projects"] },
-    });
-    if (!res.ok) return null;
-    const json = await res.json();
-    return json.data || json;
-  } catch (error) {
-    console.error(`Error fetching project ${id}:`, error);
-    return null;
-  }
+  return withDb(async () => {
+    const project = await Project.findOne(buildIdFilter(id)).lean();
+    return serializeDoc(project);
+  }, null);
 }
 
 export async function getServices() {
-  try {
-    const res = await fetch(`${getApiUrl()}/services`, {
-      next: { tags: ["services"] },
-    });
-    if (!res.ok) return [];
-    const json = await res.json();
-    return json.data || json;
-  } catch (error) {
-    console.error("Error fetching services:", error);
-    return [];
-  }
+  return withDb(async () => {
+    const services = await Service.find().sort({ createdAt: 1 }).lean();
+    return serializeList(services);
+  }, []);
 }
 
 export async function getExperiences() {
-  try {
-    const res = await fetch(`${getApiUrl()}/experiences`, {
-      next: { tags: ["experiences"] },
-    });
-    if (!res.ok) return [];
-    const json = await res.json();
-    return json.data || json;
-  } catch (error) {
-    console.error("Error fetching experiences:", error);
-    return [];
-  }
+  return withDb(async () => {
+    const experiences = await Experience.find().sort({ createdAt: -1 }).lean();
+    return serializeList(experiences);
+  }, []);
 }

@@ -1,12 +1,7 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 const getBaseUrl = () => {
-  if (typeof window !== "undefined") {
-    return (
-      process.env.NEXT_PUBLIC_API_URL ||
-      "https://portfolio-backend-silk-eight.vercel.app/api"
-    );
-  }
+  return process.env.NEXT_PUBLIC_API_URL || "/api";
 };
 
 export const portfolioApi = createApi({
