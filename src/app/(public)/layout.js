@@ -1,6 +1,7 @@
 import React from 'react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +13,7 @@ export default function PublicLayout({ children }) {
         {children}
       </main>
       <Footer />
+      <FloatingWhatsApp />
     </>
   );
 }
