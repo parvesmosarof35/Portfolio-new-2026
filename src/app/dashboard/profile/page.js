@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   useGetProfileQuery,
   useUpdateProfileMutation,
@@ -8,113 +8,127 @@ import {
 import {
   Save,
   User,
-  CheckCircle2,
-  ShieldAlert,
   Code,
+  Phone,
+  FileText,
   ExternalLink,
   Trash2,
-  FileText,
+  Upload,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import TagInput from "@/components/dashboard/TagInput";
 
 const inputClass =
   "w-full px-4 py-2.5 rounded-xl bg-[#F7FAFE] dark:bg-[#021329] border border-[#DCE8F6] dark:border-[#123361] text-[#041E42] dark:text-slate-200 focus:outline-none focus:bg-white dark:focus:bg-[#051B38] focus:border-[#0084FF] transition-colors";
 
-const ManageProfile = () => {
-  const { data: profileData, isLoading: isLoadingProfile } =
-    useGetProfileQuery();
+const EMPTY_PROFILE = {
+  name: "",
+  title: "",
+  shortBio: "",
+  aboutMe: "",
+  workPhilosophy: "",
+  skillsFrontend: "",
+  skillsBackend: "",
+  skillsDevops: "",
+  email: "",
+  phone: "",
+  whatsapp: "",
+  linkedin: "",
+  facebook: "",
+  github: "",
+  location: "",
+  resumeUrl: "",
+  avatarUrl: "",
+  stats: {
+    experienceYears: "0",
+    projectsCompleted: "0",
+    happyClients: "0",
+    successRate: "0%",
+  },
+};
+
+function ProfileEditorForm({ initialProfile }) {
   const [updateProfile, { isLoading: isSaving }] = useUpdateProfileMutation();
   const [uploadFile, { isLoading: isUploading }] = useUploadFileMutation();
-
-  const [profile, setProfile] = useState({
-    name: "",
-    title: "",
-    shortBio: "",
-    aboutMe: "",
-    workPhilosophy: "",
-    skillsFrontend: "",
-    skillsBackend: "",
-    skillsDevops: "",
-    email: "",
-    phone: "",
-    whatsapp: "",
-    linkedin: "",
-    facebook: "",
-    github: "",
-    location: "",
-    resumeUrl: "",
-    avatarUrl: "",
+  const [activeTab, setActiveTab] = useState("basic");
+  const [draft, setDraft] = useState({
+    ...EMPTY_PROFILE,
+    ...initialProfile,
     stats: {
-      experienceYears: "",
-      projectsCompleted: "",
-      happyClients: "",
-      successRate: "",
+      ...EMPTY_PROFILE.stats,
+      ...(initialProfile?.stats || {}),
     },
   });
+  const [isDirty, setIsDirty] = useState(false);
 
-  const [saved, setSaved] = useState(false);
-
-  useEffect(() => {
-    if (profileData) {
-      setProfile({
-        name: profileData.name || "",
-        title: profileData.title || "",
-        shortBio: profileData.shortBio || "",
-        aboutMe: profileData.aboutMe || "",
-        workPhilosophy: profileData.workPhilosophy || "",
-        skillsFrontend: profileData.skillsFrontend || "",
-        skillsBackend: profileData.skillsBackend || "",
-        skillsDevops: profileData.skillsDevops || "",
-        email: profileData.email || "",
-        phone: profileData.phone || "",
-        whatsapp: profileData.whatsapp || "",
-        linkedin: profileData.linkedin || "",
-        facebook: profileData.facebook || "",
-        github: profileData.github || "",
-        location: profileData.location || "",
-        resumeUrl: profileData.resumeUrl || "",
-        avatarUrl: profileData.avatarUrl || "",
-        stats: {
-          experienceYears: profileData.stats?.experienceYears || "0",
-          projectsCompleted: profileData.stats?.projectsCompleted || "0",
-          happyClients: profileData.stats?.happyClients || "0",
-          successRate: profileData.stats?.successRate || "0%",
-        },
-      });
-    }
-  }, [profileData]);
+  const updateField = (patch) => {
+    setDraft((prev) => ({ ...prev, ...patch }));
+    setIsDirty(true);
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setProfile((prev) => ({ ...prev, [name]: value }));
+    updateField({ [name]: value });
+  };
+
+  const handleStatsChange = (e) => {
+    const { name, value } = e.target;
+    setDraft((prev) => ({
+      ...prev,
+      stats: { ...prev.stats, [name]: value },
+    }));
+    setIsDirty(true);
+  };
+
+  const handleAvatarUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please upload an image file only.");
+      return;
+    }
+    const formData = new FormData();
+    formData.append("file", file);
+    if (draft.avatarUrl) formData.append("oldFileUrl", draft.avatarUrl);
+
+    const toastId = toast.loading("Uploading avatar...");
+    try {
+      const response = await uploadFile(formData).unwrap();
+      const next = { ...draft, avatarUrl: response.url };
+      setDraft(next);
+      await updateProfile(next).unwrap();
+      setIsDirty(false);
+      toast.success("Avatar uploaded and saved!", { id: toastId });
+    } catch (err) {
+      toast.error("Upload failed: " + (err?.data?.message || "Server error"), {
+        id: toastId,
+      });
+    }
+    e.target.value = "";
   };
 
   const handleResumeUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     if (file.type !== "application/pdf") {
       toast.error("Please upload a PDF file only.");
       return;
     }
-
     if (file.size > 5 * 1024 * 1024) {
-      toast.error("File is too large. Please upload a PDF under 5 MB.");
+      toast.error("PDF must be under 5 MB.");
       return;
     }
-
     const formData = new FormData();
     formData.append("file", file);
-    if (profile.resumeUrl) {
-      formData.append("oldFileUrl", profile.resumeUrl);
-    }
+    if (draft.resumeUrl) formData.append("oldFileUrl", draft.resumeUrl);
 
     const toastId = toast.loading("Uploading resume PDF...");
     try {
       const response = await uploadFile(formData).unwrap();
-      const updatedProfile = { ...profile, resumeUrl: response.url };
-      setProfile(updatedProfile);
-      await updateProfile(updatedProfile).unwrap();
+      const next = { ...draft, resumeUrl: response.url };
+      setDraft(next);
+      await updateProfile(next).unwrap();
+      setIsDirty(false);
       toast.success("Resume uploaded and saved!", { id: toastId });
     } catch (err) {
       toast.error("Upload failed: " + (err?.data?.message || "Server error"), {
@@ -124,56 +138,12 @@ const ManageProfile = () => {
     e.target.value = "";
   };
 
-  const handleAvatarUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please upload an image file only.");
-      return;
-    }
-
-    if (file.size > 20 * 1024 * 1024) {
-      toast.error("File is too large. Please upload an image under 20 MB.");
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append("file", file);
-    if (profile.avatarUrl) {
-      formData.append("oldFileUrl", profile.avatarUrl);
-    }
-
-    const toastId = toast.loading("Uploading avatar image...");
-    try {
-      const response = await uploadFile(formData).unwrap();
-      const updatedProfile = { ...profile, avatarUrl: response.url };
-      setProfile(updatedProfile);
-      await updateProfile(updatedProfile).unwrap();
-      toast.success("Avatar image uploaded and saved!", { id: toastId });
-    } catch (err) {
-      toast.error("Upload failed: " + (err?.data?.message || "Server error"), {
-        id: toastId,
-      });
-    }
-    e.target.value = "";
-  };
-
-  const handleStatsChange = (e) => {
-    const { name, value } = e.target;
-    setProfile((prev) => ({
-      ...prev,
-      stats: { ...prev.stats, [name]: value },
-    }));
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await updateProfile(profile).unwrap();
-      toast.success("Profile updated successfully!");
-      setSaved(true);
-      setTimeout(() => setSaved(false), 5000);
+      await updateProfile(draft).unwrap();
+      setIsDirty(false);
+      toast.success("Profile saved and live on public site!");
     } catch (err) {
       toast.error(
         "Failed to save profile: " + (err?.data?.message || "Server error")
@@ -181,151 +151,121 @@ const ManageProfile = () => {
     }
   };
 
-  if (isLoadingProfile) {
-    return (
-      <div className="p-16 flex flex-col items-center justify-center text-center">
-        <div className="w-8 h-8 border-4 border-[#0084FF] border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-xs text-[#526680] dark:text-slate-400">
-          Loading profile configuration...
-        </p>
-      </div>
-    );
-  }
+  const tabs = [
+    { id: "basic", label: "Basic & Bio", icon: <User size={14} /> },
+    { id: "skills", label: "Skills & Story", icon: <Code size={14} /> },
+    { id: "contact", label: "Contact & Social", icon: <Phone size={14} /> },
+    { id: "resume", label: "Resume & Stats", icon: <FileText size={14} /> },
+  ];
 
   return (
-    <div className="space-y-6 animate-fade-in text-left">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-black text-[#041E42] dark:text-white">
-          Profile Editor
-        </h1>
-        <p className="text-xs text-[#526680] dark:text-slate-400 mt-1">
-          Customize your biography, coordinates, resume link, and technical
-          credentials.
-        </p>
+    <form onSubmit={handleSubmit} className="space-y-6 animate-fade-in text-left">
+      {/* Sticky Top Header with Save Button */}
+      <div className="sticky top-14 md:top-0 z-30 bg-[#F7FAFE]/95 dark:bg-[#021329]/95 backdrop-blur-md py-3 border-b border-[#E2ECF7] dark:border-[#123361] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-black text-[#041E42] dark:text-white flex items-center gap-2">
+            Profile Editor
+            {isDirty && (
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                Unsaved changes
+              </span>
+            )}
+          </h1>
+          <p className="text-xs text-[#526680] dark:text-slate-400">
+            Edit your info section by section and click Save anytime.
+          </p>
+        </div>
+
+        <button
+          type="submit"
+          disabled={isSaving || isUploading}
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0084FF] hover:bg-[#006EE6] shadow-md shadow-[#0084FF]/25 cursor-pointer transition-all disabled:opacity-50 shrink-0"
+        >
+          <Save size={15} />
+          {isSaving ? "Saving..." : "Save Changes"}
+        </button>
       </div>
 
-      {saved && (
-        <div className="flex items-center gap-2 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs font-bold animate-slide-up">
-          <CheckCircle2 size={16} className="shrink-0" />
-          Profile configuration updated successfully! Changes are live on the
-          public pages.
-        </div>
-      )}
+      {/* Section Tabs */}
+      <div className="flex flex-wrap gap-2">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setActiveTab(tab.id)}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              activeTab === tab.id
+                ? "bg-[#041E42] dark:bg-[#0084FF] text-white shadow-sm"
+                : "bg-white dark:bg-[#051B38] text-[#3B4F6B] dark:text-slate-300 border border-[#DCE8F6] dark:border-[#123361] hover:border-[#0084FF]"
+            }`}
+          >
+            {tab.icon}
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
-      {/* Form */}
-      <form onSubmit={handleSubmit} className="space-y-6 text-xs">
-        {/* Basic Information Group */}
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#051B38] border border-[#E2ECF7] dark:border-[#123361] shadow-sm space-y-4">
-          <h2 className="text-sm font-bold text-[#041E42] dark:text-slate-200 flex items-center gap-1.5 pb-3 border-b border-[#EDF3FA] dark:border-[#123361]">
-            <User size={16} className="text-[#0084FF]" /> Basic Bio Details
-          </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <label className="font-bold text-[#526680] dark:text-slate-300">
-                Full Name
-              </label>
-              <input
-                type="text"
-                name="name"
-                value={profile.name}
-                onChange={handleInputChange}
-                required
-                className={inputClass}
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="font-bold text-[#526680] dark:text-slate-300">
-                Professional Titles (Comma separated)
-              </label>
-              <input
-                type="text"
-                name="title"
-                value={profile.title}
-                onChange={handleInputChange}
-                required
-                placeholder="e.g. Full-Stack Developer, DevOps Expert"
-                className={inputClass}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <label className="font-bold text-[#526680] dark:text-slate-300">
-              Short Bio (Hero section introduction)
-            </label>
-            <input
-              type="text"
-              name="shortBio"
-              value={profile.shortBio}
-              onChange={handleInputChange}
-              required
-              className={inputClass}
-            />
-          </div>
-
-          <div className="space-y-1">
-            <label className="font-bold text-[#526680] dark:text-slate-300">
-              Long Story (About Me Page Content)
-            </label>
-            <textarea
-              name="aboutMe"
-              value={profile.aboutMe}
-              onChange={handleInputChange}
-              required
-              rows="5"
-              className={`${inputClass} resize-y`}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-            {/* Avatar Image Uploader */}
-            <div className="md:col-span-2 space-y-1">
-              <label className="font-bold text-[#526680] dark:text-slate-300">
-                Avatar Profile Image
-              </label>
-              <div className="flex items-center gap-4 p-3 rounded-xl border border-dashed border-[#DCE8F6] dark:border-[#123361] bg-[#F7FAFE] dark:bg-[#021329]/50">
-                <div className="w-16 h-16 rounded-xl overflow-hidden bg-[#E2ECF7] dark:bg-[#09244A] border border-[#DCE8F6] dark:border-[#163B6E] shrink-0 shadow-sm flex items-center justify-center">
-                  {profile.avatarUrl ? (
-                    <img
-                      src={profile.avatarUrl}
-                      alt="Avatar Preview"
-                      className="w-full h-full object-cover"
+      {/* Tab 1: Basic & Bio */}
+      {activeTab === "basic" && (
+        <div className="p-6 rounded-2xl bg-white dark:bg-[#051B38] border border-[#E2ECF7] dark:border-[#123361] shadow-sm space-y-5 text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center pb-5 border-b border-[#EDF3FA] dark:border-[#123361]">
+            <div className="flex items-center gap-4 md:col-span-2">
+              <div className="w-20 h-20 rounded-2xl overflow-hidden bg-[#F1F6FC] dark:bg-[#021329] border-2 border-[#DCE8F6] dark:border-[#163B6E] shrink-0 flex items-center justify-center">
+                {draft.avatarUrl ? (
+                  <img
+                    src={draft.avatarUrl}
+                    alt="Avatar Preview"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <User size={28} className="text-[#94A8C4]" />
+                )}
+              </div>
+              <div className="space-y-2 flex-1">
+                <label className="font-bold text-[#041E42] dark:text-slate-200 block">
+                  Profile Photo
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0084FF]/10 text-[#006EE6] dark:text-[#38A3FF] hover:bg-[#0084FF]/20 cursor-pointer">
+                    <Upload size={13} />
+                    {isUploading ? "Uploading..." : "Upload New Photo"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAvatarUpload}
+                      disabled={isUploading}
+                      className="hidden"
                     />
-                  ) : (
-                    <User size={24} className="text-[#94A8C4]" />
+                  </label>
+                  {draft.avatarUrl && (
+                    <button
+                      type="button"
+                      onClick={() => updateField({ avatarUrl: "" })}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                    >
+                      <Trash2 size={12} /> Clear
+                    </button>
                   )}
                 </div>
-                <div className="flex-1 space-y-2 text-left">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleAvatarUpload}
-                    disabled={isUploading}
-                    className="w-full text-xs text-[#526680] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#0084FF]/10 file:text-[#006EE6] dark:file:bg-[#0084FF]/20 dark:file:text-[#38A3FF] hover:file:bg-[#0084FF]/20 cursor-pointer"
-                  />
-                  <input
-                    type="url"
-                    name="avatarUrl"
-                    value={profile.avatarUrl}
-                    onChange={handleInputChange}
-                    placeholder="Or paste avatar image URL..."
-                    className="w-full px-3 py-1.5 text-[11px] rounded-lg bg-white dark:bg-[#051B38] border border-[#DCE8F6] dark:border-[#123361] text-[#041E42] dark:text-slate-200 focus:outline-none focus:border-[#0084FF]"
-                  />
-                </div>
+                <input
+                  type="url"
+                  name="avatarUrl"
+                  value={draft.avatarUrl}
+                  onChange={handleInputChange}
+                  placeholder="Or paste image URL..."
+                  className="w-full px-3 py-1.5 text-[11px] rounded-lg bg-[#F7FAFE] dark:bg-[#021329] border border-[#DCE8F6] dark:border-[#123361] text-[#041E42] dark:text-slate-200 focus:outline-none focus:border-[#0084FF]"
+                />
               </div>
             </div>
 
-            {/* Location */}
-            <div className="space-y-1 self-stretch flex flex-col justify-end pb-1.5">
+            <div className="space-y-1">
               <label className="font-bold text-[#526680] dark:text-slate-300">
                 Location
               </label>
               <input
                 type="text"
                 name="location"
-                value={profile.location}
+                value={draft.location}
                 onChange={handleInputChange}
                 required
                 className={inputClass}
@@ -333,88 +273,116 @@ const ManageProfile = () => {
               />
             </div>
           </div>
-        </div>
-
-        {/* About Details & Technical Toolkit */}
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#051B38] border border-[#E2ECF7] dark:border-[#123361] shadow-sm space-y-4">
-          <h2 className="text-sm font-bold text-[#041E42] dark:text-slate-200 flex items-center gap-1.5 pb-3 border-b border-[#EDF3FA] dark:border-[#123361]">
-            <Code size={16} className="text-[#0084FF]" /> About Page &amp;
-            Technical Toolkit
-          </h2>
 
           <div className="space-y-1">
             <label className="font-bold text-[#526680] dark:text-slate-300">
-              Work Philosophy
+              Full Name
             </label>
-            <textarea
-              name="workPhilosophy"
-              value={profile.workPhilosophy}
+            <input
+              type="text"
+              name="name"
+              value={draft.name}
               onChange={handleInputChange}
-              rows="3"
-              className={`${inputClass} resize-y`}
-              placeholder="e.g. I believe in writing clear, maintainable code..."
+              required
+              className={inputClass}
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-4">
-            <div className="space-y-1">
-              <label className="font-bold text-[#526680] dark:text-slate-300">
-                Frontend Skills (Comma separated)
-              </label>
-              <input
-                type="text"
-                name="skillsFrontend"
-                value={profile.skillsFrontend}
-                onChange={handleInputChange}
-                className={inputClass}
-                placeholder="React.js, Next.js, Tailwind CSS, TypeScript"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="font-bold text-[#526680] dark:text-slate-300">
-                Backend Skills (Comma separated)
-              </label>
-              <input
-                type="text"
-                name="skillsBackend"
-                value={profile.skillsBackend}
-                onChange={handleInputChange}
-                className={inputClass}
-                placeholder="Node.js, Express.js, PostgreSQL, MongoDB"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="font-bold text-[#526680] dark:text-slate-300">
-                Tools &amp; DevOps Skills (Comma separated)
-              </label>
-              <input
-                type="text"
-                name="skillsDevops"
-                value={profile.skillsDevops}
-                onChange={handleInputChange}
-                className={inputClass}
-                placeholder="Git, Docker, Linux, Vercel, Figma"
-              />
-            </div>
+          <TagInput
+            label="Hero Rotating Titles (Typewriter)"
+            value={draft.title}
+            onChange={(val) => updateField({ title: val })}
+            placeholder="Add role title & press Enter..."
+            suggestions={[
+              "Full-Stack Developer",
+              "Backend Developer",
+              "Next.js Developer",
+              "AWS & DevOps Engineer",
+              "MERN Stack Developer",
+            ]}
+          />
+
+          <div className="space-y-1">
+            <label className="font-bold text-[#526680] dark:text-slate-300">
+              Short Bio (Hero Section)
+            </label>
+            <textarea
+              name="shortBio"
+              value={draft.shortBio}
+              onChange={handleInputChange}
+              required
+              rows="3"
+              className={`${inputClass} resize-y`}
+            />
           </div>
         </div>
+      )}
 
-        {/* Contact and Links Group */}
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#051B38] border border-[#E2ECF7] dark:border-[#123361] shadow-sm space-y-4">
-          <h2 className="text-sm font-bold text-[#041E42] dark:text-slate-200 flex items-center gap-1.5 pb-3 border-b border-[#EDF3FA] dark:border-[#123361]">
-            <ShieldAlert size={16} className="text-[#0084FF]" /> Contact
-            Channels &amp; Links
-          </h2>
+      {/* Tab 2: Skills & Story */}
+      {activeTab === "skills" && (
+        <div className="p-6 rounded-2xl bg-white dark:bg-[#051B38] border border-[#E2ECF7] dark:border-[#123361] shadow-sm space-y-5 text-xs">
+          <div className="space-y-1">
+            <label className="font-bold text-[#526680] dark:text-slate-300">
+              About Me Story
+            </label>
+            <textarea
+              name="aboutMe"
+              value={draft.aboutMe}
+              onChange={handleInputChange}
+              required
+              rows="6"
+              className={`${inputClass} resize-y`}
+            />
+          </div>
 
+          <div className="space-y-1">
+            <label className="font-bold text-[#526680] dark:text-slate-300">
+              Work Style &amp; Philosophy
+            </label>
+            <textarea
+              name="workPhilosophy"
+              value={draft.workPhilosophy}
+              onChange={handleInputChange}
+              rows="3"
+              className={`${inputClass} resize-y`}
+            />
+          </div>
+
+          <TagInput
+            label="Frontend Skills"
+            value={draft.skillsFrontend}
+            onChange={(val) => updateField({ skillsFrontend: val })}
+            suggestions={["React.js", "Next.js", "TypeScript", "Tailwind CSS", "Redux Toolkit"]}
+          />
+
+          <TagInput
+            label="Backend & Database Skills"
+            value={draft.skillsBackend}
+            onChange={(val) => updateField({ skillsBackend: val })}
+            suggestions={["Node.js", "NestJS", "Express.js", "MongoDB", "PostgreSQL", "Redis"]}
+          />
+
+          <TagInput
+            label="Tools & DevOps Skills"
+            value={draft.skillsDevops}
+            onChange={(val) => updateField({ skillsDevops: val })}
+            suggestions={["Docker", "AWS EC2", "Nginx", "CI/CD", "Dokploy", "Linux", "Git"]}
+          />
+        </div>
+      )}
+
+      {/* Tab 3: Contact & Social */}
+      {activeTab === "contact" && (
+        <div className="p-6 rounded-2xl bg-white dark:bg-[#051B38] border border-[#E2ECF7] dark:border-[#123361] shadow-sm space-y-5 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1">
               <label className="font-bold text-[#526680] dark:text-slate-300">
-                Email
+                Public Email
               </label>
               <input
                 type="email"
                 name="email"
-                value={profile.email}
+                value={draft.email}
                 onChange={handleInputChange}
                 required
                 className={inputClass}
@@ -427,19 +395,19 @@ const ManageProfile = () => {
               <input
                 type="text"
                 name="phone"
-                value={profile.phone}
+                value={draft.phone}
                 onChange={handleInputChange}
                 className={inputClass}
               />
             </div>
             <div className="space-y-1">
               <label className="font-bold text-[#526680] dark:text-slate-300">
-                WhatsApp Link
+                WhatsApp URL
               </label>
               <input
                 type="url"
                 name="whatsapp"
-                value={profile.whatsapp}
+                value={draft.whatsapp}
                 onChange={handleInputChange}
                 placeholder="https://wa.me/..."
                 className={inputClass}
@@ -450,12 +418,25 @@ const ManageProfile = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1">
               <label className="font-bold text-[#526680] dark:text-slate-300">
-                LinkedIn Profile Link
+                GitHub URL
+              </label>
+              <input
+                type="url"
+                name="github"
+                value={draft.github}
+                onChange={handleInputChange}
+                placeholder="https://github.com/..."
+                className={inputClass}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="font-bold text-[#526680] dark:text-slate-300">
+                LinkedIn URL
               </label>
               <input
                 type="url"
                 name="linkedin"
-                value={profile.linkedin}
+                value={draft.linkedin}
                 onChange={handleInputChange}
                 placeholder="https://linkedin.com/in/..."
                 className={inputClass}
@@ -463,161 +444,159 @@ const ManageProfile = () => {
             </div>
             <div className="space-y-1">
               <label className="font-bold text-[#526680] dark:text-slate-300">
-                Facebook Profile Link
+                Facebook URL
               </label>
               <input
                 type="url"
                 name="facebook"
-                value={profile.facebook}
+                value={draft.facebook}
                 onChange={handleInputChange}
                 placeholder="https://facebook.com/..."
                 className={inputClass}
               />
             </div>
-            <div className="space-y-1">
-              <label className="font-bold text-[#526680] dark:text-slate-300">
-                GitHub Link
-              </label>
-              <input
-                type="url"
-                name="github"
-                value={profile.github}
-                onChange={handleInputChange}
-                placeholder="https://github.com/..."
-                className={inputClass}
-              />
-            </div>
           </div>
+        </div>
+      )}
 
-          <div className="space-y-2 pt-2 border-t border-[#EDF3FA] dark:border-[#123361]">
+      {/* Tab 4: Resume & Stats */}
+      {activeTab === "resume" && (
+        <div className="space-y-6 text-xs">
+          <div className="p-6 rounded-2xl bg-white dark:bg-[#051B38] border border-[#E2ECF7] dark:border-[#123361] shadow-sm space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <label className="font-bold text-[#526680] dark:text-slate-300 flex items-center gap-1.5">
-                <FileText size={14} className="text-[#0084FF]" />
-                Professional Resume (PDF)
-              </label>
-              {profile.resumeUrl && (
-                <div className="flex items-center gap-2">
+              <h2 className="text-sm font-bold text-[#041E42] dark:text-white flex items-center gap-1.5">
+                <FileText size={16} className="text-[#0084FF]" /> Resume / CV
+                (PDF)
+              </h2>
+              {draft.resumeUrl && (
+                <div className="flex items-center gap-3">
                   <a
-                    href={profile.resumeUrl}
+                    href={draft.resumeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#006EE6] dark:text-[#38A3FF] hover:underline"
+                    className="inline-flex items-center gap-1 font-bold text-[#006EE6] dark:text-[#38A3FF] hover:underline"
                   >
                     <ExternalLink size={12} /> View Current PDF
                   </a>
                   <button
                     type="button"
-                    onClick={() =>
-                      setProfile((prev) => ({ ...prev, resumeUrl: "" }))
-                    }
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-red-600 dark:text-red-400 hover:underline cursor-pointer"
+                    onClick={() => updateField({ resumeUrl: "" })}
+                    className="inline-flex items-center gap-1 font-bold text-red-600 hover:underline cursor-pointer"
                   >
-                    <Trash2 size={12} /> Clear
+                    <Trash2 size={12} /> Remove
                   </button>
                 </div>
               )}
             </div>
 
             <div className="p-4 rounded-xl border border-dashed border-[#DCE8F6] dark:border-[#123361] bg-[#F7FAFE] dark:bg-[#021329]/50 space-y-3">
-              <input
-                type="file"
-                accept=".pdf"
-                onChange={handleResumeUpload}
-                disabled={isUploading}
-                className="w-full text-xs text-[#526680] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#0084FF]/10 file:text-[#006EE6] dark:file:bg-[#0084FF]/20 dark:file:text-[#38A3FF] hover:file:bg-[#0084FF]/20 cursor-pointer"
-              />
+              <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-[#0084FF]/10 text-[#006EE6] dark:text-[#38A3FF] hover:bg-[#0084FF]/20 cursor-pointer">
+                <Upload size={14} />
+                {isUploading ? "Uploading PDF..." : "Upload Resume PDF (Max 5 MB)"}
+                <input
+                  type="file"
+                  accept=".pdf"
+                  onChange={handleResumeUpload}
+                  disabled={isUploading}
+                  className="hidden"
+                />
+              </label>
+
               <input
                 type="url"
                 name="resumeUrl"
-                value={profile.resumeUrl}
+                value={draft.resumeUrl}
                 onChange={handleInputChange}
                 placeholder="Or paste direct Resume PDF URL..."
-                className="w-full px-3 py-1.5 text-[11px] rounded-lg bg-white dark:bg-[#051B38] border border-[#DCE8F6] dark:border-[#123361] text-[#041E42] dark:text-slate-200 focus:outline-none focus:border-[#0084FF]"
-              />
-            </div>
-            <p className="text-[10px] text-[#526680] dark:text-slate-400">
-              Only PDF format is supported (Max 5 MB). Uploaded files are stored
-              on Cloudinary and saved directly to MongoDB.
-            </p>
-          </div>
-        </div>
-
-        {/* Counter Stats Group */}
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#051B38] border border-[#E2ECF7] dark:border-[#123361] shadow-sm space-y-4">
-          <h2 className="text-sm font-bold text-[#041E42] dark:text-slate-200 flex items-center gap-1.5 pb-3 border-b border-[#EDF3FA] dark:border-[#123361]">
-            <Save size={16} className="text-emerald-500" /> Stats Counters
-            Metrics
-          </h2>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="space-y-1">
-              <label className="font-bold text-[#526680] dark:text-slate-300">
-                Experience (e.g. 2 Years)
-              </label>
-              <input
-                type="text"
-                name="experienceYears"
-                value={profile.stats.experienceYears}
-                onChange={handleStatsChange}
-                required
-                className={`${inputClass} text-center`}
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="font-bold text-[#526680] dark:text-slate-300">
-                Projects Completed
-              </label>
-              <input
-                type="text"
-                name="projectsCompleted"
-                value={profile.stats.projectsCompleted}
-                onChange={handleStatsChange}
-                required
-                className={`${inputClass} text-center`}
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="font-bold text-[#526680] dark:text-slate-300">
-                Happy Clients
-              </label>
-              <input
-                type="text"
-                name="happyClients"
-                value={profile.stats.happyClients}
-                onChange={handleStatsChange}
-                required
-                className={`${inputClass} text-center`}
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="font-bold text-[#526680] dark:text-slate-300">
-                Success Rate
-              </label>
-              <input
-                type="text"
-                name="successRate"
-                value={profile.stats.successRate}
-                onChange={handleStatsChange}
-                required
-                className={`${inputClass} text-center`}
+                className={inputClass}
               />
             </div>
           </div>
-        </div>
 
-        {/* Submit */}
-        <div className="flex justify-end pt-4">
-          <button
-            type="submit"
-            disabled={isSaving || isUploading}
-            className="flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-sm font-bold text-white bg-[#0084FF] hover:bg-[#006EE6] shadow-md shadow-[#0084FF]/25 cursor-pointer hover:shadow-[#0084FF]/35 active:scale-99 transition-all disabled:opacity-50"
-          >
-            <Save size={16} />
-            {isSaving ? "Saving..." : "Save Profile Config"}
-          </button>
+          <div className="p-6 rounded-2xl bg-white dark:bg-[#051B38] border border-[#E2ECF7] dark:border-[#123361] shadow-sm space-y-4">
+            <h2 className="text-sm font-bold text-[#041E42] dark:text-white">
+              Homepage Counter Metrics
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="space-y-1">
+                <label className="font-bold text-[#526680] dark:text-slate-300">
+                  Experience
+                </label>
+                <input
+                  type="text"
+                  name="experienceYears"
+                  value={draft.stats.experienceYears}
+                  onChange={handleStatsChange}
+                  required
+                  className={`${inputClass} text-center`}
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="font-bold text-[#526680] dark:text-slate-300">
+                  Projects Completed
+                </label>
+                <input
+                  type="text"
+                  name="projectsCompleted"
+                  value={draft.stats.projectsCompleted}
+                  onChange={handleStatsChange}
+                  required
+                  className={`${inputClass} text-center`}
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="font-bold text-[#526680] dark:text-slate-300">
+                  Happy Clients
+                </label>
+                <input
+                  type="text"
+                  name="happyClients"
+                  value={draft.stats.happyClients}
+                  onChange={handleStatsChange}
+                  required
+                  className={`${inputClass} text-center`}
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="font-bold text-[#526680] dark:text-slate-300">
+                  Success Rate
+                </label>
+                <input
+                  type="text"
+                  name="successRate"
+                  value={draft.stats.successRate}
+                  onChange={handleStatsChange}
+                  required
+                  className={`${inputClass} text-center`}
+                />
+              </div>
+            </div>
+          </div>
         </div>
-      </form>
-    </div>
+      )}
+    </form>
+  );
+}
+
+const ManageProfile = () => {
+  const { data: profileData, isLoading } = useGetProfileQuery();
+
+  if (isLoading || !profileData) {
+    return (
+      <div className="p-16 flex flex-col items-center justify-center text-center">
+        <div className="w-8 h-8 border-4 border-[#0084FF] border-t-transparent rounded-full animate-spin mb-3" />
+        <p className="text-xs text-[#526680] dark:text-slate-400">
+          Loading profile configuration...
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <ProfileEditorForm
+      key={profileData._id || profileData.updatedAt || "loaded"}
+      initialProfile={profileData}
+    />
   );
 };
 

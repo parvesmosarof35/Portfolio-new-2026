@@ -6,8 +6,9 @@ import {
   useUpdateExperienceMutation,
   useDeleteExperienceMutation,
 } from "@/store/apiSlice";
-import { Plus, Edit2, Trash2, Calendar, X } from "lucide-react";
+import { Plus, Edit2, Trash2, Calendar, Briefcase, X } from "lucide-react";
 import toast from "react-hot-toast";
+import ConfirmModal from "@/components/dashboard/ConfirmModal";
 
 const fieldClass =
   "w-full px-4 py-2.5 rounded-xl bg-[#F7FAFE] dark:bg-[#021329] border border-[#DCE8F6] dark:border-[#123361] focus:outline-none focus:bg-white dark:focus:bg-[#051B38] focus:border-[#0084FF] text-[#041E42] dark:text-slate-200 placeholder:text-[#94A8C4] dark:placeholder:text-slate-500 transition-colors";
@@ -18,12 +19,14 @@ const ManageExperiences = () => {
     useCreateExperienceMutation();
   const [updateExperience, { isLoading: isUpdating }] =
     useUpdateExperienceMutation();
-  const [deleteExperience] = useDeleteExperienceMutation();
+  const [deleteExperience, { isLoading: isDeleting }] =
+    useDeleteExperienceMutation();
 
   const isSaving = isCreating || isUpdating;
   const experiences = Array.isArray(experiencesData) ? experiencesData : [];
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentExperience, setCurrentExperience] = useState(null);
+  const [deleteTargetId, setDeleteTargetId] = useState(null);
 
   const [formData, setFormData] = useState({
     role: "",
@@ -54,14 +57,14 @@ const ManageExperiences = () => {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (id) => {
-    if (confirm("Are you sure you want to delete this work experience?")) {
-      try {
-        await deleteExperience(id).unwrap();
-        toast.success("Experience deleted successfully!");
-      } catch {
-        toast.error("Failed to delete experience.");
-      }
+  const confirmDelete = async () => {
+    if (!deleteTargetId) return;
+    try {
+      await deleteExperience(deleteTargetId).unwrap();
+      toast.success("Experience deleted!");
+      setDeleteTargetId(null);
+    } catch {
+      toast.error("Failed to delete experience.");
     }
   };
 
@@ -86,10 +89,10 @@ const ManageExperiences = () => {
           id: currentExperience.id || currentExperience._id,
           ...expData,
         }).unwrap();
-        toast.success("Experience updated successfully!");
+        toast.success("Experience updated!");
       } else {
         await createExperience(expData).unwrap();
-        toast.success("Experience created successfully!");
+        toast.success("Experience created!");
       }
       setIsModalOpen(false);
     } catch (err) {
@@ -102,113 +105,98 @@ const ManageExperiences = () => {
   return (
     <div className="space-y-6 animate-fade-in text-left">
       {/* Header */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-[#041E42] dark:text-white">
-            Experience Manager
+            Work Experience ({experiences.length})
           </h1>
           <p className="text-xs text-[#526680] dark:text-slate-400 mt-1">
-            Configure your professional roles and career timeline entries.
+            Manage your career timeline roles and accomplishments.
           </p>
         </div>
         <button
+          type="button"
           onClick={openAddModal}
-          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0084FF] hover:bg-[#006EE6] shadow-md shadow-[#0084FF]/20 cursor-pointer transition-all shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0084FF] hover:bg-[#006EE6] shadow-md shadow-[#0084FF]/25 cursor-pointer transition-all shrink-0"
         >
-          <Plus size={14} />
+          <Plus size={15} />
           Add Experience
         </button>
       </div>
 
-      {/* Experience Table */}
-      <div className="rounded-2xl border border-[#E2ECF7] dark:border-[#123361] bg-white dark:bg-[#051B38] overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-[#E2ECF7] dark:border-[#123361] bg-[#F7FAFE] dark:bg-[#021329] text-[#526680] dark:text-slate-400 font-bold uppercase tracking-wider">
-                <th className="px-6 py-4">Role &amp; Company</th>
-                <th className="px-6 py-4">Period</th>
-                <th className="px-6 py-4">Description</th>
-                <th className="px-6 py-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EDF3FA] dark:divide-[#123361] text-[#3B4F6B] dark:text-slate-300">
-              {isLoading ? (
-                <tr>
-                  <td colSpan="4" className="px-6 py-10 text-center">
-                    <div className="w-6 h-6 border-2 border-[#0084FF] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                    <span className="text-xs text-[#526680]">
-                      Loading experiences...
-                    </span>
-                  </td>
-                </tr>
-              ) : experiences.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan="4"
-                    className="px-6 py-10 text-center text-[#526680]"
-                  >
-                    No work experiences configured. Click Add Experience to get
-                    started.
-                  </td>
-                </tr>
-              ) : (
-                experiences.map((exp) => {
-                  const expId = exp.id || exp._id;
-                  return (
-                    <tr
-                      key={expId}
-                      className="hover:bg-[#F7FAFE] dark:hover:bg-[#09244A]/50 transition-colors"
-                    >
-                      <td className="px-6 py-4">
-                        <div className="font-bold text-[#041E42] dark:text-white text-sm">
-                          {exp.role}
-                        </div>
-                        <div className="text-[#526680] dark:text-slate-400 mt-0.5">
-                          {exp.company}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="inline-flex items-center gap-1 font-semibold text-[#006EE6] dark:text-[#38A3FF]">
-                          <Calendar size={12} />
-                          {exp.period}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 max-w-xs truncate" title={exp.description}>
-                        {exp.description}
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            onClick={() => openEditModal(exp)}
-                            className="p-1.5 rounded-lg text-[#526680] hover:text-[#0084FF] hover:bg-[#F1F6FC] dark:hover:bg-[#09244A] transition-colors cursor-pointer"
-                            title="Edit"
-                          >
-                            <Edit2 size={14} />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(expId)}
-                            className="p-1.5 rounded-lg text-[#526680] hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
-                            title="Delete"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+      {/* Visual Timeline Cards */}
+      {isLoading ? (
+        <div className="p-16 text-center bg-white dark:bg-[#051B38] rounded-2xl border border-[#E2ECF7] dark:border-[#123361]">
+          <div className="w-7 h-7 border-3 border-[#0084FF] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+          <p className="text-xs text-[#526680]">Loading experiences...</p>
         </div>
-      </div>
+      ) : experiences.length === 0 ? (
+        <div className="p-14 text-center bg-white dark:bg-[#051B38] rounded-2xl border border-dashed border-[#DCE8F6] dark:border-[#123361] space-y-2">
+          <Briefcase size={28} className="mx-auto text-[#94A8C4]" />
+          <p className="text-sm font-bold text-[#041E42] dark:text-white">
+            No work experiences configured
+          </p>
+          <p className="text-xs text-[#526680]">
+            Click &quot;Add Experience&quot; to add your first role.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {experiences.map((exp) => {
+            const expId = exp.id || exp._id;
+            return (
+              <div
+                key={expId}
+                className="p-6 rounded-2xl bg-white dark:bg-[#051B38] border border-[#E2ECF7] dark:border-[#123361] shadow-sm hover:border-[#0084FF]/40 transition-all space-y-3"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#0084FF]/10 text-[#006EE6] dark:text-[#38A3FF]">
+                      <Calendar size={12} />
+                      {exp.period}
+                    </span>
+                    <h3 className="text-base font-bold text-[#041E42] dark:text-white pt-1">
+                      {exp.role}
+                    </h3>
+                    <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#526680] dark:text-slate-300">
+                      <Briefcase size={13} className="text-[#0084FF]" />
+                      {exp.company}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(exp)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0084FF]/10 text-[#006EE6] dark:text-[#38A3FF] hover:bg-[#0084FF] hover:text-white transition-colors cursor-pointer"
+                    >
+                      <Edit2 size={13} /> Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTargetId(expId)}
+                      className="p-2 rounded-xl border border-red-200 dark:border-red-900/40 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+                      title="Delete Experience"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+
+                <p className="text-xs text-[#3B4F6B] dark:text-slate-300 leading-relaxed whitespace-pre-line pt-2 border-t border-[#EDF3FA] dark:border-[#123361]">
+                  {exp.description}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Modal Form Overlay */}
       {isModalOpen && (
         <div className="fixed inset-0 flex items-center justify-center p-4 z-50 animate-fade-in">
           <div
-            className="absolute inset-0 bg-[#041E42]/45 dark:bg-[#021329]/75 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#041E42]/50 dark:bg-[#021329]/80 backdrop-blur-sm"
             onClick={() => setIsModalOpen(false)}
           />
 
@@ -220,8 +208,9 @@ const ManageExperiences = () => {
                   : "Add Work Experience"}
               </h2>
               <button
+                type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-lg text-[#526680] hover:text-[#041E42] hover:bg-[#F1F6FC] dark:hover:bg-[#09244A] transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[#526680] hover:bg-[#F1F6FC] dark:hover:bg-[#09244A] cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -239,7 +228,7 @@ const ManageExperiences = () => {
                   onChange={handleInputChange}
                   required
                   className={fieldClass}
-                  placeholder="e.g. Lead Full-Stack Developer"
+                  placeholder="e.g. Full-Stack Developer"
                 />
               </div>
 
@@ -269,7 +258,7 @@ const ManageExperiences = () => {
                   onChange={handleInputChange}
                   required
                   className={fieldClass}
-                  placeholder="e.g. 2024 - Present"
+                  placeholder="e.g. May 2025 - Present"
                 />
               </div>
 
@@ -282,9 +271,9 @@ const ManageExperiences = () => {
                   value={formData.description}
                   onChange={handleInputChange}
                   required
-                  rows="4"
+                  rows="5"
                   className={`${fieldClass} resize-y`}
-                  placeholder="Summarize key accomplishments and technical responsibilities..."
+                  placeholder="Summarize key accomplishments and responsibilities..."
                 />
               </div>
 
@@ -299,7 +288,7 @@ const ManageExperiences = () => {
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="px-5 py-2.5 rounded-xl text-white bg-[#0084FF] hover:bg-[#006EE6] shadow shadow-[#0084FF]/20 cursor-pointer font-bold disabled:opacity-50"
+                  className="px-6 py-2.5 rounded-xl text-white bg-[#0084FF] hover:bg-[#006EE6] shadow shadow-[#0084FF]/25 cursor-pointer font-bold disabled:opacity-50"
                 >
                   {isSaving
                     ? "Saving..."
@@ -312,6 +301,15 @@ const ManageExperiences = () => {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        open={Boolean(deleteTargetId)}
+        title="Delete Experience?"
+        description="This career entry will be removed from your About and Home timelines."
+        isLoading={isDeleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTargetId(null)}
+      />
     </div>
   );
 };

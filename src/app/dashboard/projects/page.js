@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   useGetProjectsQuery,
   useCreateProjectMutation,
@@ -16,8 +17,16 @@ import {
   Briefcase,
   Video,
   FolderKanban,
+  ExternalLink,
+  Search,
+  Eye,
+  Star,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import TagInput from "@/components/dashboard/TagInput";
+import ConfirmModal from "@/components/dashboard/ConfirmModal";
 
 const fieldClass =
   "w-full px-4 py-2.5 rounded-xl bg-[#F7FAFE] dark:bg-[#021329] border border-[#DCE8F6] dark:border-[#123361] focus:outline-none focus:bg-white dark:focus:bg-[#051B38] focus:border-[#0084FF] text-[#041E42] dark:text-slate-200 placeholder:text-[#94A8C4] dark:placeholder:text-slate-500 transition-colors";
@@ -26,29 +35,46 @@ const ManageProjects = () => {
   const { data: projectsData, isLoading } = useGetProjectsQuery();
   const [createProject, { isLoading: isCreating }] = useCreateProjectMutation();
   const [updateProject, { isLoading: isUpdating }] = useUpdateProjectMutation();
-  const [deleteProject] = useDeleteProjectMutation();
+  const [deleteProject, { isLoading: isDeleting }] = useDeleteProjectMutation();
   const [uploadFile, { isLoading: isUploading }] = useUploadFileMutation();
 
   const isSaving = isCreating || isUpdating;
   const projects = Array.isArray(projectsData) ? projectsData : [];
+
+  const [filter, setFilter] = useState("all");
+  const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentProject, setCurrentProject] = useState(null);
+  const [deleteTargetId, setDeleteTargetId] = useState(null);
   const [manualImageUrl, setManualImageUrl] = useState("");
 
   const [formData, setFormData] = useState({
     title: "",
     description: "",
     type: "personal",
-    category: "Frontend",
-    techStackString: "",
+    category: "Fullstack",
+    techStack: [],
     liveUrl: "",
     githubUrl: "",
     githubBackendUrl: "",
     imageUrl: "",
-    imagesString: "",
+    images: [],
     videoUrl: "",
     status: "Completed",
     date: "",
+  });
+
+  const filteredProjects = projects.filter((p) => {
+    const q = searchTerm.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      String(p.title || "").toLowerCase().includes(q) ||
+      String(p.description || "").toLowerCase().includes(q) ||
+      (p.techStack || []).some((t) => t.toLowerCase().includes(q));
+    if (!matchesSearch) return false;
+    if (filter === "all") return true;
+    if (filter === "personal" || filter === "client") return p.type === filter;
+    return String(p.category || "").toLowerCase() === filter;
   });
 
   const openAddModal = () => {
@@ -59,12 +85,12 @@ const ManageProjects = () => {
       description: "",
       type: "personal",
       category: "Fullstack",
-      techStackString: "",
+      techStack: [],
       liveUrl: "",
       githubUrl: "",
       githubBackendUrl: "",
       imageUrl: "",
-      imagesString: "",
+      images: [],
       videoUrl: "",
       status: "Completed",
       date: new Date().toISOString().substring(0, 7),
@@ -77,22 +103,22 @@ const ManageProjects = () => {
     setManualImageUrl("");
     const existingImages =
       Array.isArray(project.images) && project.images.length > 0
-        ? project.images.join(", ")
-        : project.imageUrl || "";
+        ? project.images
+        : project.imageUrl
+          ? [project.imageUrl]
+          : [];
 
     setFormData({
       title: project.title || "",
       description: project.description || "",
       type: project.type || "personal",
       category: project.category || "Fullstack",
-      techStackString: Array.isArray(project.techStack)
-        ? project.techStack.join(", ")
-        : "",
+      techStack: Array.isArray(project.techStack) ? project.techStack : [],
       liveUrl: project.liveUrl || "",
       githubUrl: project.githubUrl || "",
       githubBackendUrl: project.githubBackendUrl || "",
       imageUrl: project.imageUrl || "",
-      imagesString: existingImages,
+      images: existingImages,
       videoUrl: project.videoUrl || "",
       status: project.status || "Completed",
       date: project.date || "",
@@ -100,14 +126,14 @@ const ManageProjects = () => {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (id) => {
-    if (confirm("Are you sure you want to delete this project?")) {
-      try {
-        await deleteProject(id).unwrap();
-        toast.success("Project deleted successfully!");
-      } catch {
-        toast.error("Failed to delete project.");
-      }
+  const confirmDelete = async () => {
+    if (!deleteTargetId) return;
+    try {
+      await deleteProject(deleteTargetId).unwrap();
+      toast.success("Project deleted!");
+      setDeleteTargetId(null);
+    } catch {
+      toast.error("Failed to delete project.");
     }
   };
 
@@ -119,12 +145,10 @@ const ManageProjects = () => {
   const handleAddManualImage = () => {
     const clean = manualImageUrl.trim();
     if (!clean) return;
-    setFormData((prev) => {
-      const currentImages = prev.imagesString
-        ? prev.imagesString.split(",").map((u) => u.trim()).filter(Boolean)
-        : [];
-      return { ...prev, imagesString: [...currentImages, clean].join(", ") };
-    });
+    setFormData((prev) => ({
+      ...prev,
+      images: [...prev.images, clean],
+    }));
     setManualImageUrl("");
   };
 
@@ -134,91 +158,84 @@ const ManageProjects = () => {
 
     const newUrls = [];
     for (const file of files) {
-      const isImage =
-        file.type.startsWith("image/") ||
-        file.name.toLowerCase().match(/\.(heic|heif|jpg|jpeg|png|gif|webp)$/);
-      if (!isImage) {
-        toast.error(`File ${file.name} is not an image.`);
+      if (
+        !file.type.startsWith("image/") &&
+        !file.name.toLowerCase().match(/\.(heic|heif|jpg|jpeg|png|gif|webp)$/)
+      ) {
+        toast.error(`${file.name} is not an image.`);
         continue;
       }
-
       if (file.size > 20 * 1024 * 1024) {
-        toast.error(`File ${file.name} is too large. Max size is 20MB.`);
+        toast.error(`${file.name} is over 20MB.`);
         continue;
       }
 
-      const formDataUpload = new FormData();
-      formDataUpload.append("file", file);
-
+      const fd = new FormData();
+      fd.append("file", file);
       try {
-        const response = await uploadFile(formDataUpload).unwrap();
-        newUrls.push(response.url);
+        const res = await uploadFile(fd).unwrap();
+        newUrls.push(res.url);
       } catch {
         toast.error(`Failed to upload ${file.name}`);
       }
     }
 
     if (newUrls.length > 0) {
-      toast.success(`${newUrls.length} image(s) uploaded successfully!`);
-      setFormData((prev) => {
-        const currentImages = prev.imagesString
-          ? prev.imagesString.split(",").map((u) => u.trim()).filter(Boolean)
-          : [];
-        const combined = [...currentImages, ...newUrls].join(", ");
-        return { ...prev, imagesString: combined };
-      });
+      toast.success(`${newUrls.length} image(s) uploaded!`);
+      setFormData((prev) => ({
+        ...prev,
+        images: [...prev.images, ...newUrls],
+      }));
     }
-
     e.target.value = "";
   };
 
   const handleVideoUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    const isVideo =
-      file.type.startsWith("video/") ||
-      file.name.toLowerCase().match(/\.(mp4|webm|ogg|mov|mkv|avi)$/);
-    if (!isVideo) {
-      toast.error(`File ${file.name} is not a valid video.`);
-      return;
-    }
-
     if (file.size > 100 * 1024 * 1024) {
-      toast.error(`Video file ${file.name} is too large. Max size is 100MB.`);
+      toast.error("Video must be under 100MB.");
       return;
     }
 
-    const formDataUpload = new FormData();
-    formDataUpload.append("file", file);
-
-    const toastId = toast.loading("Uploading video file...");
+    const fd = new FormData();
+    fd.append("file", file);
+    const toastId = toast.loading("Uploading video...");
     try {
-      const response = await uploadFile(formDataUpload).unwrap();
-      setFormData((prev) => ({ ...prev, videoUrl: response.url }));
-      toast.success("Video uploaded successfully!", { id: toastId });
+      const res = await uploadFile(fd).unwrap();
+      setFormData((prev) => ({ ...prev, videoUrl: res.url }));
+      toast.success("Video uploaded!", { id: toastId });
     } catch {
-      toast.error("Failed to upload video", { id: toastId });
+      toast.error("Video upload failed", { id: toastId });
     }
-
     e.target.value = "";
+  };
+
+  const moveImage = (fromIdx, toIdx) => {
+    setFormData((prev) => {
+      const list = [...prev.images];
+      const [item] = list.splice(fromIdx, 1);
+      list.splice(toIdx, 0, item);
+      return { ...prev, images: list };
+    });
+  };
+
+  const removeImage = (idx) => {
+    setFormData((prev) => ({
+      ...prev,
+      images: prev.images.filter((_, i) => i !== idx),
+    }));
   };
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
-
-    const techStack = formData.techStackString
-      .split(",")
-      .map((tech) => tech.trim())
-      .filter((tech) => tech.length > 0);
-
-    const images = formData.imagesString
-      .split(",")
-      .map((url) => url.trim())
-      .filter((url) => url.length > 0);
+    if (formData.techStack.length === 0) {
+      toast.error("Please add at least one technology tag.");
+      return;
+    }
 
     const mainImageUrl =
-      images[0] ||
+      formData.images[0] ||
       formData.imageUrl ||
       "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&auto=format&fit=crop&q=60";
 
@@ -227,12 +244,12 @@ const ManageProjects = () => {
       description: formData.description,
       type: formData.type,
       category: formData.category,
-      techStack,
+      techStack: formData.techStack,
       liveUrl: formData.liveUrl,
       githubUrl: formData.githubUrl,
       githubBackendUrl: formData.githubBackendUrl,
       imageUrl: mainImageUrl,
-      images: images.length > 0 ? images : [mainImageUrl],
+      images: formData.images.length > 0 ? formData.images : [mainImageUrl],
       videoUrl: formData.videoUrl,
       status: formData.status,
       date: formData.date,
@@ -244,10 +261,10 @@ const ManageProjects = () => {
           id: currentProject.id || currentProject._id,
           ...projectData,
         }).unwrap();
-        toast.success("Project updated successfully!");
+        toast.success("Project updated!");
       } else {
         await createProject(projectData).unwrap();
-        toast.success("Project created successfully!");
+        toast.success("Project created!");
       }
       setIsModalOpen(false);
     } catch (err) {
@@ -257,179 +274,229 @@ const ManageProjects = () => {
     }
   };
 
+  const filterTabs = [
+    { label: "All", value: "all" },
+    { label: "Fullstack", value: "fullstack" },
+    { label: "Frontend", value: "frontend" },
+    { label: "Backend", value: "backend" },
+    { label: "Client", value: "client" },
+    { label: "Personal", value: "personal" },
+  ];
+
   return (
     <div className="space-y-6 animate-fade-in text-left">
       {/* Header */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-[#041E42] dark:text-white">
-            Project Manager
+            Projects ({projects.length})
           </h1>
           <p className="text-xs text-[#526680] dark:text-slate-400 mt-1">
-            Configure project cards dynamically featured on your homepage and
-            portfolio.
+            Visual card manager for your portfolio showcase and case studies.
           </p>
         </div>
         <button
+          type="button"
           onClick={openAddModal}
-          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0084FF] hover:bg-[#006EE6] shadow-md shadow-[#0084FF]/20 cursor-pointer transition-all shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0084FF] hover:bg-[#006EE6] shadow-md shadow-[#0084FF]/25 cursor-pointer transition-all shrink-0"
         >
           <Plus size={16} />
-          New Project
+          Add New Project
         </button>
       </div>
 
-      {/* Projects List Table */}
-      <div className="bg-white dark:bg-[#051B38] border border-[#E2ECF7] dark:border-[#123361] rounded-2xl overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left text-[#3B4F6B] dark:text-slate-300">
-            <thead className="text-[10px] uppercase font-bold text-[#526680] dark:text-slate-400 bg-[#F7FAFE] dark:bg-[#021329] border-b border-[#E2ECF7] dark:border-[#123361]">
-              <tr>
-                <th className="px-6 py-4">Title</th>
-                <th className="px-6 py-4">Type / Category</th>
-                <th className="px-6 py-4">Tech Stack</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4 text-center">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EDF3FA] dark:divide-[#123361]">
-              {isLoading ? (
-                <tr>
-                  <td colSpan="5" className="px-6 py-12 text-center">
-                    <div className="w-6 h-6 border-2 border-[#0084FF] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                    <span className="text-xs text-[#526680]">
-                      Loading projects...
-                    </span>
-                  </td>
-                </tr>
-              ) : projects.length === 0 ? (
-                <tr>
-                  <td colSpan="5" className="px-6 py-12 text-center text-[#526680]">
-                    No projects yet. Click &quot;New Project&quot; to create one.
-                  </td>
-                </tr>
-              ) : (
-                projects.map((project) => {
-                  const projId = project.id || project._id;
-                  return (
-                    <tr
-                      key={projId}
-                      className="hover:bg-[#F7FAFE] dark:hover:bg-[#09244A]/50 transition-colors"
-                    >
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-[#DCE8F6] dark:border-[#163B6E] bg-[#F1F6FC] dark:bg-[#021329] flex items-center justify-center">
-                            {project.imageUrl ? (
-                              <img
-                                src={project.imageUrl}
-                                alt={project.title}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <FolderKanban size={16} className="text-[#94A8C4]" />
-                            )}
-                          </div>
-                          <div>
-                            <span className="font-bold text-[#041E42] dark:text-slate-100 block">
-                              {project.title}
-                            </span>
-                            <span className="text-[10px] text-[#526680] dark:text-slate-400">
-                              {project.date}
-                            </span>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex flex-col gap-1 items-start">
-                          <span
-                            className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
-                              project.type === "client"
-                                ? "bg-[#041E42]/10 text-[#041E42] dark:bg-[#0084FF]/15 dark:text-[#38A3FF]"
-                                : "bg-[#0084FF]/10 text-[#006EE6] dark:text-[#38A3FF]"
-                            }`}
-                          >
-                            {project.type === "client" ? (
-                              <Briefcase size={10} />
-                            ) : (
-                              <Monitor size={10} />
-                            )}
-                            {project.type}
-                          </span>
-                          <span className="text-[10px] font-semibold text-[#526680] dark:text-slate-400">
-                            {project.category}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex flex-wrap gap-1 max-w-xs">
-                          {(project.techStack || []).map((tech) => (
-                            <span
-                              key={tech}
-                              className="px-1.5 py-0.5 rounded bg-[#F1F6FC] dark:bg-[#09244A] text-[10px] text-[#1E3A5F] dark:text-slate-300 border border-[#DCE8F6] dark:border-[#163B6E]"
-                            >
-                              {tech}
-                            </span>
-                          ))}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                            project.status === "Completed"
-                              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                              : project.status === "In Progress"
-                                ? "bg-[#0084FF]/10 text-[#006EE6] dark:text-[#38A3FF]"
-                                : "bg-slate-500/10 text-slate-600 dark:text-slate-400"
-                          }`}
-                        >
-                          {project.status}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-center">
-                        <div className="flex items-center justify-center gap-2">
-                          <button
-                            onClick={() => openEditModal(project)}
-                            className="p-1.5 rounded-lg text-[#526680] hover:text-[#0084FF] hover:bg-[#F1F6FC] dark:hover:bg-[#09244A] transition-colors cursor-pointer"
-                            title="Edit Project"
-                          >
-                            <Edit2 size={14} />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(projId)}
-                            className="p-1.5 rounded-lg text-[#526680] hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
-                            title="Delete Project"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+      {/* Filter & Search Bar */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-[#051B38] p-3.5 rounded-2xl border border-[#E2ECF7] dark:border-[#123361] shadow-xs">
+        <div className="flex flex-wrap gap-1.5">
+          {filterTabs.map((t) => (
+            <button
+              key={t.value}
+              type="button"
+              onClick={() => setFilter(t.value)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                filter === t.value
+                  ? "bg-[#0084FF] text-white"
+                  : "bg-[#F7FAFE] dark:bg-[#021329] text-[#526680] dark:text-slate-300 hover:text-[#041E42]"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative w-full md:w-64">
+          <Search
+            size={14}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A8C4]"
+          />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search projects or tech..."
+            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[#F7FAFE] dark:bg-[#021329] border border-[#DCE8F6] dark:border-[#123361] focus:outline-none focus:border-[#0084FF] text-[#041E42] dark:text-slate-200"
+          />
         </div>
       </div>
+
+      {/* Projects Visual Cards Grid */}
+      {isLoading ? (
+        <div className="p-16 text-center bg-white dark:bg-[#051B38] rounded-2xl border border-[#E2ECF7] dark:border-[#123361]">
+          <div className="w-7 h-7 border-3 border-[#0084FF] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+          <p className="text-xs text-[#526680]">Loading projects...</p>
+        </div>
+      ) : filteredProjects.length === 0 ? (
+        <div className="p-14 text-center bg-white dark:bg-[#051B38] rounded-2xl border border-dashed border-[#DCE8F6] dark:border-[#123361] space-y-2">
+          <FolderKanban size={28} className="mx-auto text-[#94A8C4]" />
+          <p className="text-sm font-bold text-[#041E42] dark:text-white">
+            No matching projects
+          </p>
+          <p className="text-xs text-[#526680]">
+            Try clearing filters or click &quot;Add New Project&quot;.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filteredProjects.map((project) => {
+            const projId = project.id || project._id;
+            return (
+              <div
+                key={projId}
+                className="flex flex-col rounded-2xl bg-white dark:bg-[#051B38] border border-[#E2ECF7] dark:border-[#123361] overflow-hidden shadow-sm hover:shadow-lg hover:border-[#0084FF]/40 transition-all"
+              >
+                <div className="relative h-40 bg-[#F1F6FC] dark:bg-[#021329]">
+                  {project.imageUrl ? (
+                    <img
+                      src={project.imageUrl}
+                      alt={project.title}
+                      className="w-full h-full object-cover object-top"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <FolderKanban size={28} className="text-[#94A8C4]" />
+                    </div>
+                  )}
+
+                  <div className="absolute top-2.5 left-2.5 flex gap-1.5">
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase text-white ${
+                        project.type === "client"
+                          ? "bg-[#041E42]/90"
+                          : "bg-[#0084FF]/95"
+                      }`}
+                    >
+                      {project.type === "client" ? (
+                        <Briefcase size={10} />
+                      ) : (
+                        <Monitor size={10} />
+                      )}
+                      {project.type}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/95 text-[#041E42]">
+                      {project.category}
+                    </span>
+                  </div>
+
+                  <span
+                    className={`absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold text-white ${
+                      project.status === "Completed"
+                        ? "bg-emerald-500"
+                        : project.status === "In Progress"
+                          ? "bg-[#0084FF]"
+                          : "bg-slate-500"
+                    }`}
+                  >
+                    {project.status}
+                  </span>
+                </div>
+
+                <div className="p-4 flex flex-col flex-1 space-y-3">
+                  <div>
+                    <h3 className="text-sm font-bold text-[#041E42] dark:text-white line-clamp-1">
+                      {project.title}
+                    </h3>
+                    <p className="text-xs text-[#526680] dark:text-slate-300 mt-1 line-clamp-2 leading-relaxed">
+                      {project.description}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1 flex-1 items-start content-start">
+                    {(project.techStack || []).slice(0, 5).map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-2 py-0.5 rounded bg-[#F1F6FC] dark:bg-[#09244A] text-[10px] font-semibold text-[#1E3A5F] dark:text-slate-200 border border-[#DCE8F6] dark:border-[#163B6E]"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                    {(project.techStack || []).length > 5 && (
+                      <span className="text-[10px] font-bold text-[#526680] px-1">
+                        +{project.techStack.length - 5}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-3 border-t border-[#EDF3FA] dark:border-[#123361]">
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(project)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold bg-[#0084FF]/10 text-[#006EE6] dark:text-[#38A3FF] hover:bg-[#0084FF] hover:text-white transition-colors cursor-pointer"
+                    >
+                      <Edit2 size={13} /> Edit
+                    </button>
+                    <Link
+                      href={`/project/${projId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 rounded-xl border border-[#DCE8F6] dark:border-[#123361] text-[#3B4F6B] dark:text-slate-300 hover:border-[#0084FF] hover:text-[#0084FF] transition-colors"
+                      title="Preview Public Page"
+                    >
+                      <Eye size={14} />
+                    </Link>
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-2 rounded-xl border border-[#DCE8F6] dark:border-[#123361] text-[#3B4F6B] dark:text-slate-300 hover:border-[#0084FF] hover:text-[#0084FF] transition-colors"
+                        title="Open Live Site"
+                      >
+                        <ExternalLink size={14} />
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTargetId(projId)}
+                      className="p-2 rounded-xl border border-red-200 dark:border-red-900/40 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+                      title="Delete Project"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Edit/Add Project Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div
-            className="absolute inset-0 bg-[#041E42]/45 dark:bg-[#021329]/75 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#041E42]/50 dark:bg-[#021329]/80 backdrop-blur-sm"
             onClick={() => setIsModalOpen(false)}
           />
 
-          <div className="relative w-full max-w-xl p-6 rounded-2xl border border-[#DCE8F6] dark:border-[#123361] bg-white dark:bg-[#051B38] shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto z-10 animate-slide-up">
+          <div className="relative w-full max-w-2xl p-6 rounded-2xl border border-[#DCE8F6] dark:border-[#123361] bg-white dark:bg-[#051B38] shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto z-10 animate-slide-up">
             <div className="flex items-center justify-between border-b border-[#EDF3FA] dark:border-[#123361] pb-3">
               <h2 className="text-base font-black text-[#041E42] dark:text-white">
-                {currentProject
-                  ? "Edit Project Details"
-                  : "Add New Portfolio Project"}
+                {currentProject ? "Edit Project" : "Add New Project"}
               </h2>
               <button
+                type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-lg text-[#526680] hover:text-[#041E42] hover:bg-[#F1F6FC] dark:hover:bg-[#09244A] transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[#526680] hover:bg-[#F1F6FC] dark:hover:bg-[#09244A] cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -447,7 +514,7 @@ const ManageProjects = () => {
                   onChange={handleInputChange}
                   required
                   className={fieldClass}
-                  placeholder="e.g. SpeedRing Core Engine"
+                  placeholder="e.g. Cloud Deployment Platform"
                 />
               </div>
 
@@ -460,16 +527,16 @@ const ManageProjects = () => {
                   value={formData.description}
                   onChange={handleInputChange}
                   required
-                  rows="3"
+                  rows="4"
                   className={`${fieldClass} resize-y`}
-                  placeholder="Brief description summarizing key results..."
+                  placeholder="Describe architecture, features, and business impact..."
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="space-y-1">
                   <label className="font-bold text-[#526680] dark:text-slate-300">
-                    Project Type
+                    Type
                   </label>
                   <select
                     name="type"
@@ -477,8 +544,8 @@ const ManageProjects = () => {
                     onChange={handleInputChange}
                     className={fieldClass}
                   >
-                    <option value="personal">Personal Project</option>
-                    <option value="client">Client Project</option>
+                    <option value="personal">Personal</option>
+                    <option value="client">Client</option>
                   </select>
                 </div>
                 <div className="space-y-1">
@@ -491,30 +558,62 @@ const ManageProjects = () => {
                     onChange={handleInputChange}
                     className={fieldClass}
                   >
-                    <option value="Frontend">Frontend Dev</option>
-                    <option value="Backend">Backend Dev</option>
-                    <option value="Fullstack">Full-Stack Dev</option>
-                    <option value="UI/UX">UI/UX Layout</option>
+                    <option value="Fullstack">Fullstack</option>
+                    <option value="Frontend">Frontend</option>
+                    <option value="Backend">Backend</option>
+                    <option value="UI/UX">UI/UX</option>
                   </select>
+                </div>
+                <div className="space-y-1">
+                  <label className="font-bold text-[#526680] dark:text-slate-300">
+                    Status
+                  </label>
+                  <select
+                    name="status"
+                    value={formData.status}
+                    onChange={handleInputChange}
+                    className={fieldClass}
+                  >
+                    <option value="Completed">Completed</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Planned">Planned</option>
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <label className="font-bold text-[#526680] dark:text-slate-300">
+                    Date
+                  </label>
+                  <input
+                    type="month"
+                    name="date"
+                    value={formData.date}
+                    onChange={handleInputChange}
+                    className={fieldClass}
+                  />
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <label className="font-bold text-[#526680] dark:text-slate-300">
-                  Tech Stack (comma-separated)
-                </label>
-                <input
-                  type="text"
-                  name="techStackString"
-                  value={formData.techStackString}
-                  onChange={handleInputChange}
-                  required
-                  className={fieldClass}
-                  placeholder="e.g. React, Node.js, Express, Postgres, Docker"
-                />
-              </div>
+              <TagInput
+                label="Tech Stack"
+                value={formData.techStack}
+                onChange={(next) =>
+                  setFormData((prev) => ({ ...prev, techStack: next }))
+                }
+                placeholder="Type technology & press Enter..."
+                suggestions={[
+                  "Next.js",
+                  "React",
+                  "TypeScript",
+                  "Node.js",
+                  "Express.js",
+                  "MongoDB",
+                  "PostgreSQL",
+                  "Docker",
+                  "Tailwind CSS",
+                ]}
+              />
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <label className="font-bold text-[#526680] dark:text-slate-300">
                     Live URL
@@ -525,12 +624,12 @@ const ManageProjects = () => {
                     value={formData.liveUrl}
                     onChange={handleInputChange}
                     className={fieldClass}
-                    placeholder="https://example.com"
+                    placeholder="https://..."
                   />
                 </div>
                 <div className="space-y-1">
                   <label className="font-bold text-[#526680] dark:text-slate-300">
-                    Frontend / Main Repo
+                    Main / Frontend Repo
                   </label>
                   <input
                     type="url"
@@ -543,7 +642,7 @@ const ManageProjects = () => {
                 </div>
                 <div className="space-y-1">
                   <label className="font-bold text-[#526680] dark:text-slate-300">
-                    Backend Repo (Optional)
+                    Backend Repo
                   </label>
                   <input
                     type="url"
@@ -556,17 +655,13 @@ const ManageProjects = () => {
                 </div>
               </div>
 
-              {/* Showcase Image Gallery */}
-              <div className="space-y-2">
+              {/* Gallery Manager with Touch-Friendly Controls */}
+              <div className="space-y-2 pt-2 border-t border-[#EDF3FA] dark:border-[#123361]">
                 <div className="flex justify-between items-center">
                   <div>
                     <label className="font-bold text-[#526680] dark:text-slate-300">
-                      Showcase Image Gallery
+                      Showcase Gallery (#1 = Cover Image)
                     </label>
-                    <p className="text-[10px] text-[#526680] dark:text-slate-400">
-                      Image #1 will automatically be used as the Main Cover
-                      Image.
-                    </p>
                   </div>
                   <label className="cursor-pointer text-xs font-bold text-[#006EE6] dark:text-[#38A3FF] bg-[#0084FF]/10 hover:bg-[#0084FF]/20 px-3 py-1.5 rounded-full transition-colors flex items-center gap-1">
                     {isUploading ? (
@@ -587,13 +682,12 @@ const ManageProjects = () => {
                   </label>
                 </div>
 
-                {/* Optional Manual URL Add */}
                 <div className="flex gap-2">
                   <input
                     type="url"
                     value={manualImageUrl}
                     onChange={(e) => setManualImageUrl(e.target.value)}
-                    placeholder="Or paste an image URL and click Add..."
+                    placeholder="Or paste image URL and click Add..."
                     className="flex-1 px-3 py-1.5 text-[11px] rounded-lg bg-[#F7FAFE] dark:bg-[#021329] border border-[#DCE8F6] dark:border-[#123361] text-[#041E42] dark:text-slate-200 focus:outline-none focus:border-[#0084FF]"
                   />
                   <button
@@ -605,213 +699,107 @@ const ManageProjects = () => {
                   </button>
                 </div>
 
-                <div className="flex flex-wrap gap-3 pt-2">
-                  {formData.imagesString ? (
-                    (() => {
-                      const imgList = formData.imagesString
-                        .split(",")
-                        .map((u) => u.trim())
-                        .filter(Boolean);
-                      if (imgList.length === 0) return null;
-                      return imgList.map((url, idx) => (
-                        <div
-                          key={idx}
-                          className="relative group rounded-xl overflow-hidden border-2 border-[#DCE8F6] dark:border-[#123361] w-28 h-28 bg-[#F1F6FC] dark:bg-[#021329] shadow-sm"
-                        >
+                {formData.images.length > 0 ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
+                    {formData.images.map((url, idx) => (
+                      <div
+                        key={`${url}-${idx}`}
+                        className="rounded-xl overflow-hidden border border-[#DCE8F6] dark:border-[#123361] bg-[#F7FAFE] dark:bg-[#021329] flex flex-col"
+                      >
+                        <div className="relative h-24">
                           <img
                             src={url}
-                            alt={`Upload ${idx + 1}`}
+                            alt={`Gallery ${idx + 1}`}
                             className="w-full h-full object-cover"
                           />
                           <span
-                            className={`absolute top-1.5 left-1.5 text-[10px] font-black px-2 py-0.5 rounded-md shadow-md z-10 ${
+                            className={`absolute top-1.5 left-1.5 text-[10px] font-black px-2 py-0.5 rounded-md shadow ${
                               idx === 0
                                 ? "bg-amber-500 text-white"
-                                : "bg-[#041E42]/85 text-white border border-white/15"
+                                : "bg-[#041E42]/85 text-white"
                             }`}
                           >
-                            {idx === 0 ? "★ Cover (#1)" : `#${idx + 1}`}
+                            {idx === 0 ? "★ Cover" : `#${idx + 1}`}
                           </span>
-
-                          <div className="absolute inset-0 bg-[#041E42]/80 flex flex-col items-center justify-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity p-1 z-20">
+                        </div>
+                        <div className="flex items-center justify-between gap-1 p-1.5 bg-white dark:bg-[#051B38] border-t border-[#EDF3FA] dark:border-[#123361]">
+                          <div className="flex items-center gap-1">
                             {idx > 0 && (
                               <button
                                 type="button"
-                                onClick={() => {
-                                  const list = [...imgList];
-                                  const [target] = list.splice(idx, 1);
-                                  list.unshift(target);
-                                  setFormData((prev) => ({
-                                    ...prev,
-                                    imagesString: list.join(", "),
-                                  }));
-                                }}
-                                className="text-[9px] font-extrabold px-2 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors w-full text-center cursor-pointer"
+                                onClick={() => moveImage(idx, 0)}
+                                title="Set as Cover"
+                                className="p-1 rounded bg-amber-500/15 text-amber-600 hover:bg-amber-500 hover:text-white cursor-pointer"
                               >
-                                Make Cover (#1)
+                                <Star size={11} />
                               </button>
                             )}
-
-                            <div className="flex items-center gap-1">
-                              {idx > 0 && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const list = [...imgList];
-                                    [list[idx], list[idx - 1]] = [
-                                      list[idx - 1],
-                                      list[idx],
-                                    ];
-                                    setFormData((prev) => ({
-                                      ...prev,
-                                      imagesString: list.join(", "),
-                                    }));
-                                  }}
-                                  className="px-2 py-1 text-[10px] font-bold bg-[#0084FF] hover:bg-[#006EE6] text-white rounded cursor-pointer"
-                                  title="Move Left"
-                                >
-                                  ←
-                                </button>
-                              )}
-
-                              {idx < imgList.length - 1 && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const list = [...imgList];
-                                    [list[idx], list[idx + 1]] = [
-                                      list[idx + 1],
-                                      list[idx],
-                                    ];
-                                    setFormData((prev) => ({
-                                      ...prev,
-                                      imagesString: list.join(", "),
-                                    }));
-                                  }}
-                                  className="px-2 py-1 text-[10px] font-bold bg-[#0084FF] hover:bg-[#006EE6] text-white rounded cursor-pointer"
-                                  title="Move Right"
-                                >
-                                  →
-                                </button>
-                              )}
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const list = imgList.filter((_, i) => i !== idx);
-                                setFormData((prev) => ({
-                                  ...prev,
-                                  imagesString: list.join(", "),
-                                }));
-                              }}
-                              className="flex items-center gap-1 text-[9px] font-bold text-red-300 hover:text-red-200 transition-colors cursor-pointer"
-                            >
-                              <Trash2 size={12} /> Remove
-                            </button>
+                            {idx > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => moveImage(idx, idx - 1)}
+                                title="Move Left"
+                                className="p-1 rounded bg-[#F1F6FC] dark:bg-[#09244A] text-[#041E42] dark:text-slate-200 cursor-pointer"
+                              >
+                                <ChevronLeft size={11} />
+                              </button>
+                            )}
+                            {idx < formData.images.length - 1 && (
+                              <button
+                                type="button"
+                                onClick={() => moveImage(idx, idx + 1)}
+                                title="Move Right"
+                                className="p-1 rounded bg-[#F1F6FC] dark:bg-[#09244A] text-[#041E42] dark:text-slate-200 cursor-pointer"
+                              >
+                                <ChevronRight size={11} />
+                              </button>
+                            )}
                           </div>
+                          <button
+                            type="button"
+                            onClick={() => removeImage(idx)}
+                            title="Remove Image"
+                            className="p-1 rounded text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                          >
+                            <Trash2 size={11} />
+                          </button>
                         </div>
-                      ));
-                    })()
-                  ) : (
-                    <div className="w-full py-6 border-2 border-dashed border-[#DCE8F6] dark:border-[#123361] rounded-xl flex flex-col items-center justify-center text-[#526680]">
-                      <p className="text-xs font-semibold">No images added yet</p>
-                      <p className="text-[10px] mt-0.5">
-                        Click &quot;Upload Images&quot; or paste an image URL
-                      </p>
-                    </div>
-                  )}
-                </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="py-5 border-2 border-dashed border-[#DCE8F6] dark:border-[#123361] rounded-xl text-center text-[#526680]">
+                    No images added yet (a clean fallback cover will be used).
+                  </div>
+                )}
               </div>
 
-              {/* Project Video */}
+              {/* Optional Video */}
               <div className="space-y-2 pt-2 border-t border-[#EDF3FA] dark:border-[#123361]">
                 <div className="flex justify-between items-center">
-                  <div>
-                    <label className="font-bold text-[#526680] dark:text-slate-300 flex items-center gap-1.5">
-                      <Video size={14} className="text-[#0084FF]" />
-                      Project Video Demo (Optional)
-                    </label>
-                    <p className="text-[10px] text-[#526680] dark:text-slate-400">
-                      Upload an MP4/WebM video or paste a video URL.
-                    </p>
-                  </div>
-                  <label className="cursor-pointer text-xs font-bold text-[#006EE6] dark:text-[#38A3FF] bg-[#0084FF]/10 hover:bg-[#0084FF]/20 px-3 py-1.5 rounded-full transition-colors flex items-center gap-1">
-                    {isUploading ? (
-                      <span className="animate-pulse">Uploading...</span>
-                    ) : (
-                      <>
-                        <Plus size={12} /> Upload Video
-                        <input
-                          type="file"
-                          accept="video/*"
-                          className="hidden"
-                          onChange={handleVideoUpload}
-                          disabled={isUploading}
-                        />
-                      </>
-                    )}
+                  <label className="font-bold text-[#526680] dark:text-slate-300 flex items-center gap-1.5">
+                    <Video size={14} className="text-[#0084FF]" />
+                    Video Demo (Optional)
+                  </label>
+                  <label className="cursor-pointer text-xs font-bold text-[#006EE6] dark:text-[#38A3FF] bg-[#0084FF]/10 hover:bg-[#0084FF]/20 px-3 py-1 rounded-full flex items-center gap-1">
+                    <Plus size={12} /> Upload Video
+                    <input
+                      type="file"
+                      accept="video/*"
+                      className="hidden"
+                      onChange={handleVideoUpload}
+                      disabled={isUploading}
+                    />
                   </label>
                 </div>
-
                 <input
                   type="url"
                   name="videoUrl"
                   value={formData.videoUrl}
                   onChange={handleInputChange}
                   className={fieldClass}
-                  placeholder="https://example.com/demo.mp4 or uploaded video URL"
+                  placeholder="https://..."
                 />
-
-                {formData.videoUrl && (
-                  <div className="relative mt-2 rounded-xl overflow-hidden border border-[#DCE8F6] dark:border-[#123361] bg-black max-h-48 group">
-                    <video
-                      src={formData.videoUrl}
-                      controls
-                      className="w-full max-h-48 object-contain"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFormData((prev) => ({ ...prev, videoUrl: "" }))
-                      }
-                      className="absolute top-2 right-2 p-1.5 rounded-lg bg-red-600/90 text-white hover:bg-red-700 transition-colors shadow-md z-10 cursor-pointer"
-                      title="Remove Video"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="font-bold text-[#526680] dark:text-slate-300">
-                    Project Status
-                  </label>
-                  <select
-                    name="status"
-                    value={formData.status}
-                    onChange={handleInputChange}
-                    className={fieldClass}
-                  >
-                    <option value="Completed">Completed</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Planned">Planned</option>
-                  </select>
-                </div>
-                <div className="space-y-1">
-                  <label className="font-bold text-[#526680] dark:text-slate-300">
-                    Date (YYYY-MM)
-                  </label>
-                  <input
-                    type="month"
-                    name="date"
-                    value={formData.date}
-                    onChange={handleInputChange}
-                    className={fieldClass}
-                  />
-                </div>
               </div>
 
               <div className="flex gap-3 justify-end pt-4 border-t border-[#EDF3FA] dark:border-[#123361]">
@@ -825,7 +813,7 @@ const ManageProjects = () => {
                 <button
                   type="submit"
                   disabled={isUploading || isSaving}
-                  className="px-5 py-2.5 rounded-xl text-white bg-[#0084FF] hover:bg-[#006EE6] shadow shadow-[#0084FF]/20 cursor-pointer font-bold disabled:opacity-50"
+                  className="px-6 py-2.5 rounded-xl text-white bg-[#0084FF] hover:bg-[#006EE6] shadow shadow-[#0084FF]/25 cursor-pointer font-bold disabled:opacity-50"
                 >
                   {isSaving
                     ? "Saving..."
@@ -838,6 +826,15 @@ const ManageProjects = () => {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        open={Boolean(deleteTargetId)}
+        title="Delete Project?"
+        description="This project will be permanently deleted from your portfolio."
+        isLoading={isDeleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTargetId(null)}
+      />
     </div>
   );
 };
