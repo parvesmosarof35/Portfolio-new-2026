@@ -14,6 +14,8 @@ import {
   X,
   Sun,
   Moon,
+  BarChart3,
+  ShieldCheck,
 } from "lucide-react";
 import { useGetMeQuery } from "@/store/apiSlice";
 import { useTheme } from "@/context/ThemeContext";
@@ -69,6 +71,8 @@ export default function DashboardLayout({ children }) {
 
   const menuItems = [
     { name: "Overview & Inbox", path: "/dashboard", icon: <LayoutDashboard size={17} /> },
+    { name: "Analytics & Geo", path: "/dashboard/analytics", icon: <BarChart3 size={17} /> },
+    { name: "SEO Command", path: "/dashboard/seo", icon: <ShieldCheck size={17} /> },
     { name: "Projects", path: "/dashboard/projects", icon: <FolderKanban size={17} /> },
     { name: "Services", path: "/dashboard/services", icon: <Wrench size={17} /> },
     { name: "Experience", path: "/dashboard/experience", icon: <Briefcase size={17} /> },

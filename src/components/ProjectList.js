@@ -1,7 +1,8 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import ProjectCard from "@/components/ProjectCard";
 import { Layers } from "lucide-react";
+import { trackSearchQuery } from "@/lib/telemetry";
 
 const ProjectList = ({ initialProjects = [] }) => {
   const [filter, setFilter] = useState("all");
@@ -35,6 +36,15 @@ const ProjectList = ({ initialProjects = [] }) => {
   ];
 
   const filteredProjects = getFilteredProjects();
+
+  useEffect(() => {
+    const clean = search.trim();
+    if (clean.length < 2) return;
+    const timer = setTimeout(() => {
+      trackSearchQuery(clean, filteredProjects.length);
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [search, filteredProjects.length]);
 
   return (
     <div className="space-y-10">
